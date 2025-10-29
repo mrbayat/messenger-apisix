@@ -5,4 +5,4 @@ apisix_log/
 *.key
 *.crt
 .DS_Store
-
+etcd_data
