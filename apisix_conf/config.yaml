@@ -48,6 +48,7 @@ plugins:
   - proxy-control
   - request-id
   - zipkin
+  - validate-otp-request
   - ext-plugin-pre-req
   - ext-plugin-post-req
   - ext-plugin-post-resp
