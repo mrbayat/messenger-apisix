@@ -1,0 +1,89 @@
+deployment:
+  role: traditional
+  role_traditional:
+    config_provider: etcd
+  
+  etcd:
+    host:
+      - "http://etcd:2379"
+    prefix: "/apisix"
+    timeout: 30
+  
+  admin:
+    admin_listen:
+      ip: 0.0.0.0
+      port: 9091
+    
+    https_admin: false
+    
+    admin_key:
+      - name: admin
+        key: edd1c9f034335f136f87ad84b625c8f1
+        role: admin
+      - name: viewer
+        key: 4054f7cf07e344346cd3f287985e76a2
+        role: viewer
+    
+    allow_admin:
+      - 0.0.0.0/0
+
+apisix:
+  node_listen: 9080
+  enable_ipv6: false
+  
+  enable_control: true
+  control:
+    ip: "0.0.0.0"
+    port: 9092
+
+plugin_attr:
+  prometheus:
+    export_addr:
+      ip: "0.0.0.0"
+      port: 9099
+
+plugins:
+  - real-ip
+  - client-control
+  - proxy-control
+  - request-id
+  - zipkin
+  - ext-plugin-pre-req
+  - ext-plugin-post-req
+  - ext-plugin-post-resp
+  - request-validation
+  - openid-connect
+  - authz-keycloak
+  - wolf-rbac
+  - ldap-auth
+  - hmac-auth
+  - basic-auth
+  - jwt-auth
+  - key-auth
+  - consumer-restriction
+  - forward-auth
+  - opa
+  - authz-casbin
+  - ip-restriction
+  - ua-restriction
+  - referer-restriction
+  - csrf
+  - uri-blocker
+  - redirect
+  - response-rewrite
+  - proxy-rewrite
+  - grpc-transcode
+  - grpc-web
+  - fault-injection
+  - mocking
+  - cors
+  - http-logger
+  - prometheus
+  - node-status
+  - gzip
+  - server-info
+  - traffic-split
+  - limit-req
+  - limit-count
+  - limit-conn
+  - api-breaker
