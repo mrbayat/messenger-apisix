@@ -39,6 +39,9 @@ authentication:
     - username: user
       password: user
 
+custom_plugins:
+  - validate-otp-request
+
 plugins:
   - api-breaker
   - authz-casbin

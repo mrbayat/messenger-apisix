@@ -6,6 +6,8 @@ local plugin_name = "validate-otp-request"
 local schema = {
     type = "object",
     properties = {},
+    title = "validate-otp-request",
+    description = "Validate OTP request contact number",
 }
 
 local _M = {

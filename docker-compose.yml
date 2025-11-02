@@ -6,7 +6,7 @@ services:
     restart: always
     volumes:
       - ./apisix_conf/config.yaml:/usr/local/apisix/conf/config.yaml:ro
-      - ./plugins/validate_otp_request.lua:/usr/local/apisix/apisix/plugins/validate-otp-request.lua:ro
+      - ./plugins/validate-otp-request.lua:/usr/local/apisix/apisix/plugins/validate-otp-request.lua:ro
     depends_on:
       - etcd
     ports:
