@@ -1,0 +1,19 @@
+meta {
+  name: upstream-delete
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{BASE_URL}}/apisix/admin/upstreams/590960110939931328
+  body: none
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+settings {
+  encodeUrl: true
+}

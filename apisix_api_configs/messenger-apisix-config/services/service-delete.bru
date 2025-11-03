@@ -1,0 +1,19 @@
+meta {
+  name: service-delete
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{BASE_URL}}/apisix/admin/services/00000000000000000318
+  body: none
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+settings {
+  encodeUrl: true
+}

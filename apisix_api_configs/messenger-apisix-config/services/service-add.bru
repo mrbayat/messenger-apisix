@@ -1,0 +1,78 @@
+meta {
+  name: service-add
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/apisix/admin/services/
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+body:json {
+  {
+    "name": "auth-public-mobile-service",
+    "desc": "Public mobile API service for login and authentication",
+    "enable_websocket": false,
+    "upstream_id": "00000000000000000003",
+    "plugins": {
+      "limit-count": {
+        "_meta": {
+          "disable": false
+        },
+        "count": 10,
+        "time_window": 60,
+        "key": "remote_addr",
+        "key_type": "var",
+        "policy": "local",
+        "rejected_code": 429,
+        "show_limit_quota_header": true,
+        "allow_degradation": true
+      },
+      "limit-req": {
+        "_meta": {
+          "disable": false
+        },
+        "rate": 5,
+        "burst": 5,
+        "key": "remote_addr",
+        "key_type": "var",
+        "rejected_code": 429,
+        "nodelay": false
+      },
+      "proxy-cache": {
+        "_meta": {
+          "disable": false
+        },
+        "cache_strategy": "memory",
+        "cache_zone": "memory_cache",
+        "cache_key": [
+          "request_uri",
+          "args",
+          "remote_addr"
+        ],
+        "cache_bypass": [
+          "arg_nocache"
+        ],
+        "cache_ttl": 5
+      },
+      "response-rewrite": {
+        "_meta": {
+          "disable": false
+        },
+        "headers": {
+          "X-RateLimit-Hint": "Active"
+        }
+      }
+    }
+  }
+}
+
+settings {
+  encodeUrl: true
+}

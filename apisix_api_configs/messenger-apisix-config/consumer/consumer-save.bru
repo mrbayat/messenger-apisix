@@ -1,0 +1,26 @@
+meta {
+  name: consumer-save
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{BASE_URL}}/apisix/admin/consumers/web_app
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+body:json {
+  {
+    "username": "web_app",
+    "desc": "web app"
+  }
+}
+
+settings {
+  encodeUrl: true
+}

@@ -1,0 +1,51 @@
+meta {
+  name: service-update
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{BASE_URL}}/apisix/admin/services/00000000000000000318
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+body:json {
+  {
+    "name": "auth-public-mobile-service",
+    "upstream_id": "590960110939931328",
+    "plugins": {
+      "limit-count": {
+        "_meta": {
+          "disable": false
+        },
+        "allow_degradation": false,
+        "count": 5,
+        "key": "remote_addr",
+        "key_type": "var",
+        "policy": "local",
+        "rejected_code": 429,
+        "show_limit_quota_header": true,
+        "time_window": 60
+      },
+      "limit-req": {
+        "_meta": {
+          "disable": false
+        },
+        "burst": 3,
+        "key": "remote_addr",
+        "key_type": "var",
+        "rate": 2,
+        "rejected_code": 503
+      }
+    }
+  }
+}
+
+settings {
+  encodeUrl: true
+}

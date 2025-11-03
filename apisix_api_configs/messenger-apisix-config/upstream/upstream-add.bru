@@ -1,0 +1,44 @@
+meta {
+  name: upstream-add
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{BASE_URL}}/apisix/admin/upstreams
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+body:json {
+  {
+    "name": "auth-service-upstream",
+    "desc": "Upstream for authentication microservice",
+    "type": "roundrobin",
+    "scheme": "http",
+    "pass_host": "pass",
+    "nodes": {
+      "host.docker.internal:8089": 1
+    },
+    "timeout": {
+      "connect": 5,
+      "send": 10,
+      "read": 10
+    },
+    "retries": 2,
+    "keepalive_pool": {
+      "idle_timeout": 60,
+      "requests": 1000,
+      "size": 320
+    }
+  }
+  
+}
+
+settings {
+  encodeUrl: true
+}
