@@ -55,6 +55,7 @@ plugins:
   - request-id
   - zipkin
   - validate-otp-request
+  - validate-otp-verify-request
   - ext-plugin-pre-req
   - ext-plugin-post-req
   - ext-plugin-post-resp

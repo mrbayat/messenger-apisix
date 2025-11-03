@@ -51,22 +51,22 @@ function _M.access(conf, ctx)
     local body = ngx.req.get_body_data()
     
     if not body or body == "" then
-        return core.response.exit(400, {error = "Invalid contact number"})
+        return core.response.exit(400, {error = "Invalid data "})
     end
     
     local ok, json_body = pcall(core.json.decode, body)
     if not ok or type(json_body) ~= "table" then
-        return core.response.exit(400, {error = "Invalid contact number"})
+        return core.response.exit(400, {error = "Invalid data "})
     end
     
     local contact = json_body.contact
     
     if not contact then
-        return core.response.exit(400, {error = "Invalid contact number"})
+        return core.response.exit(400, {error = "Invalid data "})
     end
     
     if not isValidContact(contact) then
-        return core.response.exit(400, {error = "Invalid contact number"})
+        return core.response.exit(400, {error = "Invalid data "})
     end
 end
 
