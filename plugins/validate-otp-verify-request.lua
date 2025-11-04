@@ -75,11 +75,11 @@ function _M.access(conf, ctx)
     local otpCode = json_body.otpCode
 
     if not contact or not isValidContact(contact) then
-        return core.response.exit(400, { error = "Invalid data " })
+        return core.response.exit(400, { error = "Invalid data" })
     end
 
     if not otpCode or not isValidOtpCode(otpCode) then
-        return core.response.exit(400, { error = "Invalid data " })
+        return core.response.exit(400, { error = "Invalid data" })
     end
 end
 

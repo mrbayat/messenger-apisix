@@ -16,16 +16,14 @@ headers {
 
 body:json {
   {
-    "name": "auth-public-mobile-service",
-    "desc": "Public mobile API service for login and authentication",
+    "name": "auth-private-mobile-service",
+    "desc": "Private mobile API service for authenticated mobile users",
     "enable_websocket": false,
     "upstream_id": "00000000000000000003",
     "plugins": {
       "limit-count": {
-        "_meta": {
-          "disable": false
-        },
-        "count": 10,
+        "_meta": { "disable": false },
+        "count": 300,
         "time_window": 60,
         "key": "remote_addr",
         "key_type": "var",
@@ -35,20 +33,16 @@ body:json {
         "allow_degradation": true
       },
       "limit-req": {
-        "_meta": {
-          "disable": false
-        },
-        "rate": 5,
-        "burst": 5,
+        "_meta": { "disable": false },
+        "rate": 20,
+        "burst": 10,
         "key": "remote_addr",
         "key_type": "var",
         "rejected_code": 429,
         "nodelay": false
       },
       "proxy-cache": {
-        "_meta": {
-          "disable": false
-        },
+        "_meta": { "disable": false },
         "cache_strategy": "memory",
         "cache_zone": "memory_cache",
         "cache_key": [
@@ -62,15 +56,14 @@ body:json {
         "cache_ttl": 5
       },
       "response-rewrite": {
-        "_meta": {
-          "disable": false
-        },
+        "_meta": { "disable": false },
         "headers": {
-          "X-RateLimit-Hint": "Active"
+          "X-RateLimit-Hint": "Auth Rate-Limited"
         }
       }
     }
   }
+  
 }
 
 settings {

@@ -1,13 +1,14 @@
 services:
   apisix:
     image: apache/apisix:latest
-    #image: registry.hamdocker.ir/matfa/docker-images/apache/apisix:latest-main
     container_name: apisix-gateway
     restart: always
     volumes:
       - ./apisix_conf/config.yaml:/usr/local/apisix/conf/config.yaml:ro
       - ./plugins/validate-otp-request.lua:/usr/local/apisix/apisix/plugins/validate-otp-request.lua:ro
       - ./plugins/validate-otp-verify-request.lua:/usr/local/apisix/apisix/plugins/validate-otp-verify-request.lua:ro
+      - ./plugins/validate-device-register.lua:/usr/local/apisix/apisix/plugins/validate-device-register.lua:ro
+      - ./plugins/auth-session.lua:/usr/local/apisix/apisix/plugins/auth-session.lua:ro
     depends_on:
       - etcd
     ports:
@@ -16,7 +17,7 @@ services:
       - "127.0.0.1:9443:9443/tcp"
       - "127.0.0.1:9093:9092/tcp"
     networks:
-      apisix:
+      - shared_network
 
   etcd:
     image: quay.io/coreos/etcd:v3.5.13
@@ -33,7 +34,7 @@ services:
     ports:
       - "127.0.0.1:2379:2379/tcp"
     networks:
-      apisix:
+      - shared_network
 
   apisix-dashboard:
     image: registry.hamdocker.ir/matfa/docker-images/apache/apisix-dashboard:latest
@@ -44,12 +45,12 @@ services:
     ports:
       - "127.0.0.1:9003:9000/tcp"
     networks:
-      apisix:
+      - shared_network
 
 networks:
-  apisix:
-    driver: bridge
-
+  shared_network:
+    external: true
+    
 volumes:
   etcd_data:
     driver: local

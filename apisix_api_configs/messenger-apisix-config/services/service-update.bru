@@ -5,7 +5,7 @@ meta {
 }
 
 put {
-  url: {{BASE_URL}}/apisix/admin/services/00000000000000000318
+  url: {{BASE_URL}}/apisix/admin/services/00000000000000000140
   body: json
   auth: inherit
 }
@@ -16,33 +16,68 @@ headers {
 
 body:json {
   {
-    "name": "auth-public-mobile-service",
-    "upstream_id": "590960110939931328",
+    "upstream_id": "00000000000000000003",
+    "name": "auth-private-mobile-service",
     "plugins": {
-      "limit-count": {
+      "auth-session": {
+        "redis_host": "redis",
+        "redis_port": 6379,
+        "redis_db" : 0,
+        "redis_password" : "pass",
+        "session_prefix": "auth:session:"
+      },
+      "response-rewrite": {
+        "headers": {
+          "X-RateLimit-Hint": "Auth Rate-Limited"
+        },
         "_meta": {
           "disable": false
-        },
-        "allow_degradation": false,
-        "count": 5,
+        }
+      },
+      "proxy-cache": {
+        "cache_zone": "memory_cache",
+        "cache_strategy": "memory",
+        "cache_ttl": 5,
+        "cache_key": [
+          "request_uri",
+          "args",
+          "remote_addr"
+        ],
+        "cache_bypass": [
+          "arg_nocache"
+        ],
+        "_meta": {
+          "disable": false
+        }
+      },
+      "limit-count": {
+        "rejected_code": 429,
+        "allow_degradation": true,
+        "time_window": 60,
+        "show_limit_quota_header": true,
+        "policy": "local",
         "key": "remote_addr",
         "key_type": "var",
-        "policy": "local",
-        "rejected_code": 429,
-        "show_limit_quota_header": true,
-        "time_window": 60
+        "count": 300,
+        "_meta": {
+          "disable": false
+        }
       },
       "limit-req": {
+        "burst": 10,
+        "nodelay": false,
+        "rate": 20,
         "_meta": {
           "disable": false
         },
-        "burst": 3,
-        "key": "remote_addr",
         "key_type": "var",
-        "rate": 2,
-        "rejected_code": 503
+        "rejected_code": 429,
+        "key": "remote_addr"
       }
-    }
+    },
+    "desc": "Private mobile API service for authenticated mobile users",
+    "enable_websocket": false,
+    "id": "00000000000000000140"
   }
 }
 

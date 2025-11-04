@@ -1,0 +1,36 @@
+meta {
+  name: route-device-register
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/apisix/admin/routes
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+body:json {
+  {
+    "name": "auth-public-mobile-device-register-route",
+    "desc": "Device Register for mobile login",
+    "uris": [
+      "/api/auth/v1/device/register"
+    ],
+    "methods": [
+      "POST"
+    ],
+    "service_id": "00000000000000000049",
+    "plugins": {
+      "validate-device-register": {}
+    }
+  }
+}
+
+settings {
+  encodeUrl: true
+}
