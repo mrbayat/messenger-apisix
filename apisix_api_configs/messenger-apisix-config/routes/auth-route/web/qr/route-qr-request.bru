@@ -1,5 +1,5 @@
 meta {
-  name: route-device-register
+  name: route-qr-request
   type: http
   seq: 3
 }
@@ -16,18 +16,18 @@ headers {
 
 body:json {
   {
-    "name": "auth-public-mobile-device-register-route",
-    "desc": "Device Register for mobile login",
+    "name": "auth-public-web-qrcode-request-route",
+    "desc": "Web QRCode Request",
     "uris": [
-      "/api/auth/v1/device/register"
+      "/api/auth/v1/qr/request"
     ],
+    "plugins": {
+      "jwt-auth": {}
+    },
     "methods": [
       "POST"
     ],
-    "service_id": "00000000000000000049",
-    "plugins": {
-      "validate-device-register": {}
-    }
+    "service_id": "592800230286557887"
   }
 }
 

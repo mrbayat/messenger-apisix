@@ -1,7 +1,7 @@
 meta {
-  name: route-otp-verify
+  name: route-device-register
   type: http
-  seq: 2
+  seq: 1
 }
 
 post {
@@ -10,27 +10,23 @@ post {
   auth: inherit
 }
 
-params:query {
-  : 
-}
-
 headers {
   X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
 }
 
 body:json {
   {
-    "name": "auth-public-mobile-verify-otp-route",
-    "desc": "Verify OTP for mobile login",
+    "name": "auth-public-mobile-device-register-route",
+    "desc": "Device Register for mobile login",
     "uris": [
-      "/api/auth/v1/otp/verify"
+      "/api/auth/v1/device/register"
     ],
     "methods": [
       "POST"
     ],
     "service_id": "00000000000000000049",
     "plugins": {
-      "validate-otp-verify-request": {}
+      "validate-device-register": {}
     }
   }
 }

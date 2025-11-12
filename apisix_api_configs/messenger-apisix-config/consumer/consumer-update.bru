@@ -1,11 +1,11 @@
 meta {
-  name: consumer-save
+  name: consumer-update
   type: http
   seq: 4
 }
 
 put {
-  url: {{BASE_URL}}/apisix/admin/consumers/web_app
+  url: {{BASE_URL}}/apisix/admin/consumers/web_public_auth
   body: json
   auth: inherit
 }
@@ -16,8 +16,8 @@ headers {
 
 body:json {
   {
-    "username": "web_app",
-    "desc": "web app"
+    "username": "web_public_auth",
+    "desc": "web public auth"
   }
 }
 

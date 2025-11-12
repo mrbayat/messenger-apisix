@@ -1,0 +1,36 @@
+meta {
+  name: route-qr-status
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{BASE_URL}}/apisix/admin/routes
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+body:json {
+  {
+    "name": "auth-public-web-qrcode-status-route",
+    "desc": "Web QRCode Status",
+    "uris": [
+      "/api/auth/v1/qr/status"
+    ],
+    "plugins": {
+      "jwt-auth": {}
+    },
+    "methods": [
+      "GET"
+    ],
+    "service_id": "592800230286557887"
+  }
+}
+
+settings {
+  encodeUrl: true
+}

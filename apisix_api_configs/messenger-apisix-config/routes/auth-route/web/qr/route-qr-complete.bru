@@ -1,5 +1,5 @@
 meta {
-  name: route-qr-approval
+  name: route-qr-complete
   type: http
   seq: 4
 }
@@ -16,15 +16,19 @@ headers {
 
 body:json {
   {
-    "name": "auth-private-mobile-qr-approval-route",
-    "desc": "QR Approval for approved web login",
+    "name": "auth-public-web-qrcode-complete-route",
+    "desc": "Web QRCode Complete",
     "uris": [
-      "/api/auth/v1/qr/approve"
+      "/api/auth/v1/qr/complete"
     ],
+    "plugins": {
+      "jwt-auth": {},
+      "validate-device-register-web": {}
+    },
     "methods": [
       "POST"
     ],
-    "service_id": "00000000000000000140"
+    "service_id": "592800230286557887"
   }
 }
 
