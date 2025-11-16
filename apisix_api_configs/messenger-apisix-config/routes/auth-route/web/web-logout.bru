@@ -1,0 +1,33 @@
+meta {
+  name: web-logout
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{BASE_URL}}/apisix/admin/routes
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+body:json {
+  {
+    "name": "auth-private-web-logout-route",
+    "desc": "Web Logout Sessions",
+    "uris": [
+      "/api/auth/v1/web/logout"
+    ],
+    "methods": [
+      "POST"
+    ],
+    "service_id": "00000000000000000406"
+  }
+}
+
+settings {
+  encodeUrl: true
+}

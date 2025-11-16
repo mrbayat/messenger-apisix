@@ -1,0 +1,33 @@
+meta {
+  name: conversions
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{BASE_URL}}/apisix/admin/routes
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+body:json {
+  {
+    "name": "user-conversations-list-route",
+    "desc": "conversations list",
+    "uris": [
+      "/api/conversations/v1/list"
+    ],
+    "methods": [
+      "GET"
+    ],
+    "service_id": "00000000000000000478"
+  }
+}
+
+settings {
+  encodeUrl: true
+}

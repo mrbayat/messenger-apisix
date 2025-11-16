@@ -16,54 +16,67 @@ headers {
 
 body:json {
   {
-    "name": "auth-private-mobile-service",
-    "desc": "Private mobile API service for authenticated mobile users",
-    "enable_websocket": false,
-    "upstream_id": "00000000000000000003",
+    "name": "conversions-private-service",
+    "desc": "Private API service for Conversions",
+    "upstream_id": "00000000000000000476",
     "plugins": {
+      "auth-session": {
+        "redis_db": 0,
+        "redis_host": "redis",
+        "redis_password": "pass",
+        "redis_port": 6379,
+        "session_prefix": "auth:session:"
+      },
       "limit-count": {
-        "_meta": { "disable": false },
+        "_meta": {
+          "disable": false
+        },
+        "allow_degradation": true,
         "count": 300,
-        "time_window": 60,
         "key": "remote_addr",
         "key_type": "var",
         "policy": "local",
         "rejected_code": 429,
         "show_limit_quota_header": true,
-        "allow_degradation": true
+        "time_window": 60
       },
       "limit-req": {
-        "_meta": { "disable": false },
-        "rate": 20,
+        "_meta": {
+          "disable": false
+        },
         "burst": 10,
         "key": "remote_addr",
         "key_type": "var",
-        "rejected_code": 429,
-        "nodelay": false
+        "nodelay": false,
+        "rate": 20,
+        "rejected_code": 429
       },
       "proxy-cache": {
-        "_meta": { "disable": false },
-        "cache_strategy": "memory",
-        "cache_zone": "memory_cache",
+        "_meta": {
+          "disable": false
+        },
+        "cache_bypass": [
+          "arg_nocache"
+        ],
         "cache_key": [
           "request_uri",
           "args",
           "remote_addr"
         ],
-        "cache_bypass": [
-          "arg_nocache"
-        ],
-        "cache_ttl": 5
+        "cache_strategy": "memory",
+        "cache_ttl": 5,
+        "cache_zone": "memory_cache"
       },
       "response-rewrite": {
-        "_meta": { "disable": false },
+        "_meta": {
+          "disable": false
+        },
         "headers": {
           "X-RateLimit-Hint": "Auth Rate-Limited"
         }
       }
     }
   }
-  
 }
 
 settings {

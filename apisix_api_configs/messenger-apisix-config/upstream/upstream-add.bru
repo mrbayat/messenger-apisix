@@ -16,13 +16,13 @@ headers {
 
 body:json {
   {
-    "name": "auth-service-upstream",
-    "desc": "Upstream for authentication microservice",
+    "name": "user-conversations-service-upstream",
+    "desc": "Upstream for conversations microservice",
     "type": "roundrobin",
     "scheme": "http",
     "pass_host": "pass",
     "nodes": {
-      "host.docker.internal:8089": 1
+      "host.docker.internal:8098": 1
     },
     "timeout": {
       "connect": 5,
