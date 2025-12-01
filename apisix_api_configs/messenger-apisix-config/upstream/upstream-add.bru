@@ -16,13 +16,13 @@ headers {
 
 body:json {
   {
-    "name": "user-notification-service-upstream",
-    "desc": "Upstream for notification microservice",
+    "name": "file-manager-service-upstream",
+    "desc": "Upstream for fileManager microservice",
     "type": "roundrobin",
     "scheme": "http",
     "pass_host": "pass",
     "nodes": {
-      "host.docker.internal:4003": 1
+      "host.docker.internal:7400": 1
     },
     "timeout": {
       "connect": 5,

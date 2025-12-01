@@ -65,7 +65,7 @@ function _M.access(conf, ctx)
     local session_id = get_session_id()
 
     if not session_id or session_id == "" then
-        return core.response.exit(401, { message = "Unauthorized: invalid session code: 1002" })
+        return core.response.exit(401, { message = "Unauthorized" })
     end
 
     local red, err = connect_to_redis(conf)
@@ -78,7 +78,7 @@ function _M.access(conf, ctx)
     local data, err2 = red:get(key)
 
     if not data or data == ngx.null then
-        return core.response.exit(401, { message = "Unauthorized: invalid session code: 1001" })
+        return core.response.exit(401, { message = "Unauthorized" })
     end
 
     local ok, session_data = pcall(core.json.decode, data)
@@ -90,7 +90,7 @@ function _M.access(conf, ctx)
     local roles = session_data.roles
 
     if not userId or type(userId) ~= "string" then
-        return core.response.exit(401, { message = "Unauthorized: invalid session code: 1000" })
+        return core.response.exit(401, { message = "Unauthorized" })
     end
 
     if not roles or type(roles) ~= "table" then

@@ -1,0 +1,31 @@
+meta {
+  name: add-routes
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{BASE_URL}}/apisix/admin/routes
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+body:json {
+  {
+    "name": "file-manager-profile-picture-deleted-route",
+    "desc": "profile picture deleted route",
+    "methods": [
+      "DELETE"
+    ],
+    "uri": "/api/file-manager/v1/profile-picture",
+    "service_id": "00000000000000000566"
+  }
+}
+
+settings {
+  encodeUrl: true
+}
