@@ -1,0 +1,16 @@
+image: registry.hamdocker.ir/matfa/docker-images/docker:27.5.1
+
+variables:
+  APP_DIR_STAGE: '/opt/messenger/backend/gateway-apisix'
+
+  ############################################################################################################
+
+stages:
+  - startup-stage-pipeline
+  - deploy-stage-pipeline
+
+  ############################################################################################################
+
+include:
+  - local: 'devops/pipes-stage/startup.pipeline.yml'
+  - local: 'devops/pipes-stage/deploy.pipeline.yml'
