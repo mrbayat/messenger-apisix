@@ -1,7 +1,12 @@
 publish-to-server-stage:
   stage: deploy-stage-pipeline
   before_script:
-   # - exec &>/dev/null
+    - exec &>/dev/null
+    - set -o allexport
+    - source server.env
+    - source docker.env    
+    - set +o allexport
+
     - mkdir -p ~/.ssh
     - echo "$SSH_SERVER_PRIVATE_KEY" | base64 -d > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
