@@ -56,9 +56,6 @@ plugins:
   - zipkin
   - auth-session
   - validate-otp-request
-  - validate-otp-verify-request
-  - validate-device-register-web
-  - validate-device-register
   - ext-plugin-pre-req
   - ext-plugin-post-req
   - ext-plugin-post-resp

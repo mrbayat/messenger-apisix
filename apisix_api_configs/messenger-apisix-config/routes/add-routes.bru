@@ -1,0 +1,32 @@
+meta {
+  name: add-routes
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{BASE_URL}}/apisix/admin/routes
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+body:json {
+  {
+    "uri": "/api/file-manager/v1/profile-picture/upload",
+    "name": "file-manager-profile-picture-route",
+    "desc": "profile picture route",
+    "methods": [
+      "POST"
+    ],
+    "service_id": "00000000000000000058",
+    "status": 0
+  }
+}
+
+settings {
+  encodeUrl: true
+}

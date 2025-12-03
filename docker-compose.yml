@@ -5,15 +5,11 @@ services:
     restart: always
     volumes:
       - ./apisix_conf/config.yaml:/usr/local/apisix/conf/config.yaml:ro
-      - ./plugins/validate-otp-request.lua:/usr/local/apisix/apisix/plugins/validate-otp-request.lua:ro
-      - ./plugins/validate-otp-verify-request.lua:/usr/local/apisix/apisix/plugins/validate-otp-verify-request.lua:ro
-      - ./plugins/validate-device-register.lua:/usr/local/apisix/apisix/plugins/validate-device-register.lua:ro
       - ./plugins/auth-session.lua:/usr/local/apisix/apisix/plugins/auth-session.lua:ro
-      - ./plugins/validate-device-register-web.lua:/usr/local/apisix/apisix/plugins/validate-device-register-web.lua:ro
     depends_on:
       - etcd
     ports:
-      - "127.0.0.1:9080:9080/tcp"
+      - "9080:9080/tcp"
       - "127.0.0.1:9091:9091/tcp"
       - "127.0.0.1:9443:9443/tcp"
       - "127.0.0.1:9093:9092/tcp"

@@ -5,7 +5,7 @@ meta {
 }
 
 post {
-  url: {{BASE_URL}}/apisix/admin/services/
+  url: {{BASE_URL}}/apisix/admin/services
   body: json
   auth: inherit
 }
@@ -18,7 +18,7 @@ body:json {
   {
     "name": "file-manager-private-service",
     "desc": "Private API service for FileManager",
-    "upstream_id": "00000000000000000564",
+    "upstream_id": "595849481761587923",
     "plugins": {
       "auth-session": {
         "redis_db": 0,
