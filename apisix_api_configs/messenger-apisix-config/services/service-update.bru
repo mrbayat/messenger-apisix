@@ -5,7 +5,7 @@ meta {
 }
 
 put {
-  url: {{BASE_URL}}/apisix/admin/services/00000000000000000140
+  url: {{BASE_URL}}/apisix/admin/services/00000000000000000058
   body: json
   auth: inherit
 }
@@ -16,68 +16,42 @@ headers {
 
 body:json {
   {
-    "upstream_id": "00000000000000000003",
-    "name": "auth-private-mobile-service",
+    "name": "file-manager-private-service",
+    "desc": "Private API service for FileManager",
+    "upstream_id": "595849481761587923",
     "plugins": {
       "auth-session": {
-        "redis_host": "redis",
+        "redis_db": 0,
+        "redis_host": "messenger-redis",
+        "redis_password": "TMW03dkBe9pgCAxR13tPrdmm3Z6yiPdSZDQHJFKGJcmn26PZVN",
         "redis_port": 6379,
-        "redis_db" : 0,
-        "redis_password" : "pass",
         "session_prefix": "auth:session:"
       },
-      "response-rewrite": {
-        "headers": {
-          "X-RateLimit-Hint": "Auth Rate-Limited"
-        },
+      "proxy-cache": {
         "_meta": {
           "disable": false
-        }
-      },
-      "proxy-cache": {
-        "cache_zone": "memory_cache",
-        "cache_strategy": "memory",
-        "cache_ttl": 5,
+        },
+        "cache_bypass": [
+          "arg_nocache"
+        ],
         "cache_key": [
           "request_uri",
           "args",
           "remote_addr"
         ],
-        "cache_bypass": [
-          "arg_nocache"
-        ],
-        "_meta": {
-          "disable": false
-        }
+        "cache_strategy": "memory",
+        "cache_ttl": 5,
+        "cache_zone": "memory_cache"
       },
-      "limit-count": {
-        "rejected_code": 429,
-        "allow_degradation": true,
-        "time_window": 60,
-        "show_limit_quota_header": true,
-        "policy": "local",
-        "key": "remote_addr",
-        "key_type": "var",
-        "count": 300,
-        "_meta": {
-          "disable": false
-        }
-      },
-      "limit-req": {
-        "burst": 10,
-        "nodelay": false,
-        "rate": 20,
+      "response-rewrite": {
         "_meta": {
           "disable": false
         },
-        "key_type": "var",
-        "rejected_code": 429,
-        "key": "remote_addr"
+        "headers": {
+          "X-RateLimit-Hint": "Auth Rate-Limited"
+        }
       }
-    },
-    "desc": "Private mobile API service for authenticated mobile users",
-    "enable_websocket": false,
-    "id": "00000000000000000140"
+    }
   }
 }
 

@@ -88,6 +88,7 @@ function _M.access(conf, ctx)
 
     local userId = session_data.userId
     local roles = session_data.roles
+    local platform = session_data.platform
 
     if not userId or type(userId) ~= "string" then
         return core.response.exit(401, { message = "Unauthorized" })
@@ -98,6 +99,7 @@ function _M.access(conf, ctx)
     end
 
     ngx.req.set_header("X-User-Id", userId)
+    ngx.req.set_header("X-Platform-Id", platform)
     ngx.req.set_header("X-User-Roles", table.concat(roles, ","))
 
     local ok_close, err_close = red:set_keepalive(10000, 100)

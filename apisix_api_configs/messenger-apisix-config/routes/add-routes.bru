@@ -16,15 +16,19 @@ headers {
 
 body:json {
   {
-    "uri": "/api/file-manager/v1/profile-picture/upload",
-    "name": "file-manager-profile-picture-route",
-    "desc": "profile picture route",
+    "uri": "/api/file-manager/v1/profile-picture/*",
+    "name": "file-manager-profile-picture-get-route",
+    "desc": "profile picture get route",
     "methods": [
-      "POST"
+      "GET"
+    ],
+    "vars": [
+      ["uri_var", "~~", "^/api/file-manager/v1/profile-picture/usr_[0-9a-f]{32}$"]
     ],
     "service_id": "00000000000000000058",
-    "status": 0
+    "status": 1
   }
+  
 }
 
 settings {
