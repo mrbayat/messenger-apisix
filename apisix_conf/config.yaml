@@ -42,6 +42,9 @@ apisix:
       - name: memory_cache
         memory_size: 50m
 
+nginx_config:
+  error_log_level: debug
+
 plugin_attr:
   prometheus:
     export_addr:
