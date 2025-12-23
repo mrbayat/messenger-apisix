@@ -5,7 +5,7 @@ meta {
 }
 
 post {
-  url: {{BASE_URL}}/apisix/admin/services
+  url: {{BASE_URL_LOCAL}}/apisix/admin/services
   body: json
   auth: inherit
 }
@@ -16,9 +16,9 @@ headers {
 
 body:json {
   {
-    "name": "app-configs-private-service",
-    "desc": "",
-    "upstream_id": "596430940926902975",
+    "name": "group-chat-private-service",
+    "desc": "Private web API service for GroupChat users",
+    "upstream_id": "598446859341529793",
     "plugins": {
       "auth-session": {
         "redis_db": 0,
@@ -81,4 +81,5 @@ body:json {
 
 settings {
   encodeUrl: true
+  timeout: 0
 }
