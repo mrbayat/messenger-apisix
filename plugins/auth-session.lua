@@ -124,6 +124,7 @@ function _M.access(conf, ctx)
     ngx.req.set_header("X-User-Id", userId)
     ngx.req.set_header("X-Platform-Id", platform or "")
     ngx.req.set_header("X-User-Roles", table.concat(roles, ","))
+    ngx.req.set_header("X-Session-Id", session_id)
 
     core.log.debug("[auth-session] headers injected")
 

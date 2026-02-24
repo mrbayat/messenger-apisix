@@ -1,0 +1,34 @@
+meta {
+  name: delete-story
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{BASE_URL_LOCAL}}/apisix/admin/routes
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+body:json {
+  {
+    "uri": "/api/stories/v1/*/",
+    "name": "story-delete-route",
+    "desc": "story delete route",
+    "methods": [
+      "DELETE"
+    ],
+    "service_id": "00000000000000001323",
+    "status": 1
+  }
+  
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

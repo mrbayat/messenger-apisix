@@ -1,0 +1,33 @@
+meta {
+  name: story-viewers
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{BASE_URL_LOCAL}}/apisix/admin/routes
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+body:json {
+  {
+    "uri": "/api/stories/v1/*/viewers",
+    "name": "story-viewers-route",
+    "desc": "story viewers route",
+    "methods": [
+      "GET"
+    ],
+    "service_id": "00000000000000001323",
+    "status": 1
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
