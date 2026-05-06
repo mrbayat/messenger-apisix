@@ -111,6 +111,7 @@ function _M.access(conf, ctx)
     end
 
     local userId = session_data.userId
+    local deviceId = session_data.deviceId
     local roles = session_data.roles or {}
     local platform = session_data.platform
 
@@ -119,9 +120,15 @@ function _M.access(conf, ctx)
         return core.response.exit(401, { message = "Unauthorized" })
     end
 
+    if not deviceId then
+        core.log.warn("[auth-session] missing deviceId in session")
+        return core.response.exit(401, { message = "Unauthorized" })
+    end
+
     core.log.info("[auth-session] authenticated user: ", userId)
 
     ngx.req.set_header("X-User-Id", userId)
+    ngx.req.set_header("X-Device-Id", deviceId)
     ngx.req.set_header("X-Platform-Id", platform or "")
     ngx.req.set_header("X-User-Roles", table.concat(roles, ","))
     ngx.req.set_header("X-Session-Id", session_id)

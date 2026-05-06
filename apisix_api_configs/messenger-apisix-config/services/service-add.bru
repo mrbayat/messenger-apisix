@@ -5,7 +5,7 @@ meta {
 }
 
 post {
-  url: {{BASE_URL}}/apisix/admin/services
+  url: {{BASE_URL_LOCAL}}/apisix/admin/services
   body: json
   auth: inherit
 }
@@ -16,16 +16,56 @@ headers {
 
 body:json {
   {
-    "name": "geo-location-private-service",
-    "desc": "Private API service for GeoLocation",
-    "upstream_id": "603653891447325382",
+    "name": "signal-private-service",
+    "desc": "Private API service for signal",
+    "upstream_id": "618272180714603198",
     "plugins": {
       "auth-session": {
         "redis_db": 0,
-        "redis_host": "messenger-redis",
-        "redis_password": "TMW03dkBe9pgCAxR13tPrdmm3Z6yiPdSZDQHJFKGJcmn26PZVN",
+        "redis_host": "redis",
+        "redis_password": "pass",
         "redis_port": 6379,
         "session_prefix": "auth:session:"
+      },
+      "limit-count": {
+        "_meta": {
+          "disable": false
+        },
+        "allow_degradation": true,
+        "count": 300,
+        "key": "remote_addr",
+        "key_type": "var",
+        "policy": "local",
+        "rejected_code": 429,
+        "show_limit_quota_header": true,
+        "time_window": 60
+      },
+      "limit-req": {
+        "_meta": {
+          "disable": false
+        },
+        "burst": 10,
+        "key": "remote_addr",
+        "key_type": "var",
+        "nodelay": false,
+        "rate": 20,
+        "rejected_code": 429
+      },
+      "proxy-cache": {
+        "_meta": {
+          "disable": false
+        },
+        "cache_bypass": [
+          "arg_nocache"
+        ],
+        "cache_key": [
+          "request_uri",
+          "args",
+          "remote_addr"
+        ],
+        "cache_strategy": "memory",
+        "cache_ttl": 5,
+        "cache_zone": "memory_cache"
       },
       "response-rewrite": {
         "_meta": {
