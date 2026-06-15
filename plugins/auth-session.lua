@@ -112,7 +112,7 @@ function _M.access(conf, ctx)
 
     local userId = session_data.userId
     local deviceId = session_data.deviceId
-    local roles = session_data.roles or {}
+    local role = session_data.roles or ""
     local platform = session_data.platform
 
     if not userId then
@@ -130,7 +130,7 @@ function _M.access(conf, ctx)
     ngx.req.set_header("X-User-Id", userId)
     ngx.req.set_header("X-Device-Id", deviceId)
     ngx.req.set_header("X-Platform-Id", platform or "")
-    ngx.req.set_header("X-User-Roles", table.concat(roles, ","))
+    ngx.req.set_header("X-User-Role", role)
     ngx.req.set_header("X-Session-Id", session_id)
 
     core.log.debug("[auth-session] headers injected")
