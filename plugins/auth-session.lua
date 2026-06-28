@@ -99,6 +99,7 @@ function _M.access(conf, ctx)
 
     if not data or data == ngx.null then
         core.log.info("[auth-session] session not found in redis")
+        red:set_keepalive(10000, 100)
         return core.response.exit(401, { message = "Unauthorized" })
     end
 
@@ -107,6 +108,7 @@ function _M.access(conf, ctx)
     local ok, session_data = pcall(core.json.decode, data)
     if not ok then
         core.log.warn("[auth-session] json decode failed")
+        red:set_keepalive(10000, 100)
         return core.response.exit(401, { message = "Unauthorized" })
     end
 
@@ -117,19 +119,25 @@ function _M.access(conf, ctx)
 
     if not userId then
         core.log.warn("[auth-session] missing userId in session")
+        red:set_keepalive(10000, 100)
         return core.response.exit(401, { message = "Unauthorized" })
     end
 
     if not deviceId then
         core.log.warn("[auth-session] missing deviceId in session")
+        red:set_keepalive(10000, 100)
         return core.response.exit(401, { message = "Unauthorized" })
     end
+
+    -- Read App Version Code from incoming request header
+    local app_version_code = ngx.var.http_x_app_version_code
 
     core.log.info("[auth-session] authenticated user: ", userId)
 
     ngx.req.set_header("X-User-Id", userId)
     ngx.req.set_header("X-Device-Id", deviceId)
     ngx.req.set_header("X-Platform-Id", platform or "")
+    ngx.req.set_header("X-App-Version-Code", app_version_code or "")
     ngx.req.set_header("X-User-Role", role)
     ngx.req.set_header("X-Session-Id", session_id)
 
