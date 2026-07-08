@@ -1,0 +1,42 @@
+meta {
+  name: update-route
+  type: http
+  seq: 12
+}
+
+put {
+  url: {{BASE_URL_LOCAL}}/apisix/admin/routes/623062205771809472
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+body:json {
+  {
+    "uri": "/socket.io/*",
+    "name": "websocket-route",
+    "desc": "Route to my socket service",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "plugins": {
+      "jwt-auth": {
+        "cookie": "accessToken",
+        "store_in_ctx": true
+      },
+      "jwt-header-injector": {}
+    },
+    "upstream_id": "623061979195507392",
+    "enable_websocket": true,
+    "status": 1
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

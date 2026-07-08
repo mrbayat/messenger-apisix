@@ -5,7 +5,7 @@ meta {
 }
 
 put {
-  url: {{BASE_URL}}/apisix/admin/services/00000000000000000058
+  url: {{BASE_URL_LOCAL}}/apisix/admin/services/00000000000000002964
   body: json
   auth: inherit
 }
@@ -16,45 +16,20 @@ headers {
 
 body:json {
   {
-    "name": "file-manager-private-service",
-    "desc": "Private API service for FileManager",
-    "upstream_id": "595849481761587923",
+    "name": "app-version-client-service",
+    "desc": "app version client service",
+    "upstream_id": "625852377706005182",
     "plugins": {
-      "auth-session": {
-        "redis_db": 0,
-        "redis_host": "messenger-redis",
-        "redis_password": "TMW03dkBe9pgCAxR13tPrdmm3Z6yiPdSZDQHJFKGJcmn26PZVN",
-        "redis_port": 6379,
-        "session_prefix": "auth:session:"
+      "jwt-auth": {
+        "cookie": "accessToken",
+        "header": "authorization"
       },
-      "proxy-cache": {
-        "_meta": {
-          "disable": false
-        },
-        "cache_bypass": [
-          "arg_nocache"
-        ],
-        "cache_key": [
-          "request_uri",
-          "args",
-          "remote_addr"
-        ],
-        "cache_strategy": "memory",
-        "cache_ttl": 5,
-        "cache_zone": "memory_cache"
-      },
-      "response-rewrite": {
-        "_meta": {
-          "disable": false
-        },
-        "headers": {
-          "X-RateLimit-Hint": "Auth Rate-Limited"
-        }
-      }
+      "jwt-header-injector": {}
     }
   }
 }
 
 settings {
   encodeUrl: true
+  timeout: 0
 }

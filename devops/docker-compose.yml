@@ -5,7 +5,7 @@ services:
     restart: always
     volumes:
       - ./apisix_conf/config.yaml:/usr/local/apisix/conf/config.yaml:ro
-      - ./plugins/auth-session.lua:/usr/local/apisix/apisix/plugins/auth-session.lua:ro
+      - ./plugins/jwt-header-injector.lua:/usr/local/apisix/apisix/plugins/jwt-header-injector.lua:ro
     depends_on:
       - etcd
     ports:

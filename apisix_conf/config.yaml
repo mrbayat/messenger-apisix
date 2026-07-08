@@ -58,6 +58,7 @@ plugins:
   - request-id
   - zipkin
   - auth-session
+  - jwt-header-injector
   - validate-otp-request
   - ext-plugin-pre-req
   - ext-plugin-post-req
