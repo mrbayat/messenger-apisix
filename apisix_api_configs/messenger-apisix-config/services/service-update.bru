@@ -5,7 +5,7 @@ meta {
 }
 
 put {
-  url: {{BASE_URL_LOCAL}}/apisix/admin/services/00000000000000002964
+  url: {{BASE_URL_STAGE}}/apisix/admin/services/00000000000000000521
   body: json
   auth: inherit
 }
@@ -16,9 +16,9 @@ headers {
 
 body:json {
   {
-    "name": "app-version-client-service",
-    "desc": "app version client service",
-    "upstream_id": "625852377706005182",
+    "name": "geo-location-private-service",
+    "desc": "Private API service for GeoLocation",
+    "upstream_id": "603653891447325382",
     "plugins": {
       "jwt-auth": {
         "cookie": "accessToken",

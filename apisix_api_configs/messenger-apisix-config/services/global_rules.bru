@@ -1,0 +1,32 @@
+meta {
+  name: global_rules
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{BASE_URL_LOCAL}}/apisix/admin/global_rules/otel
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-API-KEY: edd1c9f034335f136f87ad84b625c8f1
+}
+
+body:json {
+  {
+    "plugins": {
+      "opentelemetry": {
+        "sampler": {
+          "name": "always_on"
+        }
+      }
+    }
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
