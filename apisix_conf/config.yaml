@@ -51,12 +51,27 @@ plugin_attr:
       ip: "0.0.0.0"
       port: 9099
 
+  opentelemetry:
+    trace_id_source: random
+    resource:
+      service.name: apisix-gateway
+      service.namespace: messaging
+      deployment.environment: dev
+    collector:
+      address: otel-agent:4318
+      request_timeout: 3
+    batch_span_processor:
+      drop_on_queue_full: false
+      max_queue_size: 2048
+      batch_timeout: 2
+      inactive_timeout: 1
+      max_export_batch_size: 256
+
 plugins:
   - real-ip
   - client-control
   - proxy-control
   - request-id
-  - zipkin
   - jwt-header-injector
   - validate-otp-request
   - ext-plugin-pre-req
@@ -70,6 +85,7 @@ plugins:
   - hmac-auth
   - basic-auth
   - jwt-auth
+  - opentelemetry
   - key-auth
   - consumer-restriction
   - forward-auth
