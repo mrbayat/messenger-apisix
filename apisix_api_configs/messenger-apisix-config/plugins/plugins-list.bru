@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: {{BASE_URL}}/apisix/admin/plugins/list
+  url: {{BASE_URL_STAGE}}/apisix/admin/plugins/list
   body: none
   auth: inherit
 }
@@ -16,4 +16,5 @@ headers {
 
 settings {
   encodeUrl: true
+  timeout: 0
 }
