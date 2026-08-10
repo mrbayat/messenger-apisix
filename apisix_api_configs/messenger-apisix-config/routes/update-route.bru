@@ -5,7 +5,7 @@ meta {
 }
 
 put {
-  url: {{BASE_URL_LOCAL}}/apisix/admin/routes/00000000000000000089
+  url: {{BASE_URL_DEVELOP}}/apisix/admin/routes/00000000000000000060
   body: json
   auth: inherit
 }
@@ -42,7 +42,7 @@ body:json {
         "key_type": "var",
         "policy": "redis",
         "redis_database": 1,
-        "redis_host": "redis",
+        "redis_host": "messenger-redis",
         "redis_password": "$ENV://REDIS_PASSWORD",
         "redis_port": 6379,
         "redis_timeout": 1000,
@@ -56,12 +56,13 @@ body:json {
         "allow_degradation": false,
         "burst": 2,
         "key": "remote_addr",
+        "key_ttl": 3600,
         "key_type": "var",
         "nodelay": false,
         "policy": "redis",
         "rate": 1,
         "redis_database": 1,
-        "redis_host": "redis",
+        "redis_host": "messenger-redis",
         "redis_password": "$ENV://REDIS_PASSWORD",
         "redis_port": 6379,
         "redis_timeout": 1000,
@@ -70,7 +71,7 @@ body:json {
         "rejected_msg": "{\"code\":429,\"message\":\"Request rate too high. Slow down.\"}"
       }
     },
-    "service_id": "00000000000000000049",
+    "service_id": "595849647067497171",
     "status": 1
   }
 }
