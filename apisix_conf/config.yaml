@@ -44,7 +44,9 @@ apisix:
 
 nginx_config:
   error_log_level: debug
-
+  envs:
+    - REDIS_PASSWORD
+    
 plugin_attr:
   prometheus:
     export_addr:
@@ -72,6 +74,7 @@ plugins:
   - client-control
   - proxy-control
   - request-id
+  - body-contact-extractor 
   - jwt-header-injector
   - validate-otp-request
   - ext-plugin-pre-req

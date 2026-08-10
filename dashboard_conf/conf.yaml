@@ -52,6 +52,7 @@ plugins:
   - clickhouse-logger
   - client-control
   - consumer-restriction
+  - body-contact-extractor
   - cors
   - csrf
   - datadog
