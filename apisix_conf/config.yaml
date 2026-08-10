@@ -39,9 +39,8 @@ apisix:
   real_ip_header: "X-Forwarded-For"
   real_ip_recursive: true
   real_ip_from:
-    - 127.0.0.1
-    - "172.18.0.0/16" 
-    
+    - 0.0.0.0/0
+
   proxy_cache:
     cache_ttl: 10s
     zones:
