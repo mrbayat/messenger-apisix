@@ -17,7 +17,6 @@ services:
     networks:
       - shared_network
     environment:
-      - REDIS_HOST=${REDIS_HOST}
       - REDIS_PASSWORD=${REDIS_PASSWORD}
 
   etcd:

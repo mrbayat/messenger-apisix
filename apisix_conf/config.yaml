@@ -46,7 +46,6 @@ nginx_config:
   error_log_level: debug
   envs:
     - REDIS_PASSWORD
-    - REDIS_HOST
     
 plugin_attr:
   prometheus:

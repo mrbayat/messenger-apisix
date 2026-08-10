@@ -6,3 +6,4 @@ apisix_log/
 *.crt
 .DS_Store
 etcd_data
+etcd-backup
