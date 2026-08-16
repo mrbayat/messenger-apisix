@@ -43,7 +43,7 @@ services:
     volumes:
       - ./dashboard_conf/conf.yaml:/usr/local/apisix-dashboard/conf/conf.yaml
     ports:
-      - "127.0.0.1:9003:9000/tcp"
+      - "9003:9000/tcp"
     networks:
       - shared_network
 
