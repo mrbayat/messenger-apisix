@@ -39,7 +39,8 @@ apisix:
   real_ip_header: "X-Forwarded-For"
   real_ip_recursive: true
   real_ip_from:
-    - 172.18.0.0/16    # فقط Docker bridge network
+    - 172.18.0.0/16
+    - 172.19.0.0/16
 
   proxy_cache:
     cache_ttl: 10s
