@@ -36,12 +36,6 @@ apisix:
     ip: "0.0.0.0"
     port: 9092
 
-  real_ip_header: "X-Forwarded-For"
-  real_ip_recursive: true
-  real_ip_from:
-    - 172.18.0.0/16
-    - 172.19.0.0/16
-
   proxy_cache:
     cache_ttl: 10s
     zones:
@@ -52,6 +46,12 @@ nginx_config:
   error_log_level: debug
   envs:
     - REDIS_PASSWORD
+  http:
+    real_ip_header: "X-Forwarded-For"
+    real_ip_recursive: "on"
+    real_ip_from:
+      - 172.18.0.0/16
+      - 172.19.0.0/16
     
 plugin_attr:
   prometheus:
