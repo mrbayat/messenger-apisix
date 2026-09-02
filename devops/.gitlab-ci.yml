@@ -9,8 +9,14 @@ stages:
   - startup-stage-pipeline
   - deploy-stage-pipeline
 
+  - startup-qa-pipeline
+  - deploy-qa-pipeline
+
   ############################################################################################################
 
 include:
   - local: 'devops/pipes-stage/startup.pipeline.yml'
   - local: 'devops/pipes-stage/deploy.pipeline.yml'
+
+  - local: 'devops/pipes-qa/startup.pipeline.yml'
+  - local: 'devops/pipes-qa/deploy.pipeline.yml'  
