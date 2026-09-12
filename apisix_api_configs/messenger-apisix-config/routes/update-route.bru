@@ -5,7 +5,7 @@ meta {
 }
 
 put {
-  url: {{BASE_URL_LOCAL}}/apisix/admin/routes/00000000000000000091
+  url: {{BASE_URL_LOCAL}}/apisix/admin/routes/00000000000000000089
   body: json
   auth: inherit
 }
@@ -17,56 +17,59 @@ headers {
 body:json {
   {
     "uris": [
-      "/api/auth/v1/otp/verify"
+      "/api/auth/v1/otp/send"
     ],
-    "name": "auth-public-mobile-verify-otp-route",
-    "desc": "Verify OTP for mobile login",
+    "name": "auth-public-mobile-send-otp-route",
+    "desc": "Send OTP for mobile login",
     "methods": [
       "POST"
     ],
     "plugins": {
       "body-contact-extractor": {},
-      "limit-conn": {
-        "burst": 1,
-        "conn": 3,
-        "default_conn_delay": 0.1,
-        "key": "remote_addr",
-        "key_type": "var",
-        "rejected_code": 429,
-        "rejected_msg": "{\"code\":429,\"message\":\"Too many concurrent requests.\"}"
-      },
-      "limit-count": {
-        "allow_degradation": false,
-        "count": 10,
-        "key": "http_x_otp_contact",
-        "key_type": "var",
-        "policy": "redis",
-        "redis_database": 1,
-        "redis_host": "messenger-redis",
-        "redis_password": "$ENV://REDIS_PASSWORD",
-        "redis_port": 6379,
-        "redis_timeout": 2000,
-        "rejected_code": 429,
-        "rejected_msg": "{\"code\":429,\"message\":\"Too many verification attempts. Please try again later.\"}",
-        "show_limit_quota_header": true,
-        "time_window": 300
-      },
-      "limit-req": {
-        "allow_degradation": false,
-        "burst": 2,
-        "key": "remote_addr",
-        "key_type": "var",
-        "nodelay": false,
-        "policy": "redis",
-        "rate": 1,
-        "redis_database": 1,
-           "redis_host": "messenger-redis",
-        "redis_password": "$ENV://REDIS_PASSWORD",
-        "redis_port": 6379,
-        "redis_timeout": 2000,
-        "rejected_code": 429,
-        "rejected_msg": "{\"code\":429,\"message\":\"Request rate too high.\"}"
-      }
+     "limit-conn": {
+              "burst": 1,
+              "conn": 2,
+              "default_conn_delay": 0.1,
+              "key": "remote_addr",
+              "key_type": "var",
+              "rejected_code": 429,
+              "rejected_msg": "{\"code\":429,\"message\":\"Too many concurrent requests.\"}"
+            },
+            "limit-count": {
+              "allow_degradation": false,
+              "count": 5,
+              "key": "remote_addr",
+              "key_type": "var",
+              "policy": "redis",
+              "redis_database": 1,
+              "redis_host": "messenger-redis",
+              "redis_password": "$ENV://REDIS_PASSWORD",
+              "redis_port": 6379,
+              "redis_timeout": 1000,
+              "redis_username": "default",
+              "rejected_code": 429,
+              "rejected_msg": "{\"code\":429,\"message\":\"Too many OTP requests. Please try again later.\"}",
+              "show_limit_quota_header": true,
+              "time_window": 300
+            },
+            "limit-req": {
+              "allow_degradation": false,
+              "burst": 2,
+              "key": "remote_addr",
+              "key_ttl": 3600,
+              "key_type": "var",
+              "nodelay": false,
+              "policy": "redis",
+              "rate": 1,
+              "redis_database": 1,
+              "redis_host": "messenger-redis",
+              "redis_password": "$ENV://REDIS_PASSWORD",
+              "redis_port": 6379,
+              "redis_timeout": 1000,
+              "redis_username": "default",
+              "rejected_code": 429,
+              "rejected_msg": "{\"code\":429,\"message\":\"Request rate too high. Slow down.\"}"
+            }
     },
     "service_id": "00000000000000000049",
     "status": 1

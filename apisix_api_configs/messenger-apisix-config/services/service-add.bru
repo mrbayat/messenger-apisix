@@ -5,7 +5,7 @@ meta {
 }
 
 post {
-  url: {{BASE_URL}}/apisix/admin/services
+  url: {{BASE_URL_LOCAL}}/apisix/admin/services
   body: json
   auth: inherit
 }
@@ -16,25 +16,14 @@ headers {
 
 body:json {
   {
-    "name": "app-version-client-service",
-    "desc": "app version client service",
-    "upstream_id": "599901050845004499",
+    "name": "group-private-service",
+    "desc": "Private gRPC service for Group management",
+    "upstream_id": "636689410682782427",
     "plugins": {
-      "auth-session": {
-        "redis_db": 0,
-        "redis_host": "messenger-redis",
-        "redis_password": "TMW03dkBe9pgCAxR13tPrdmm3Z6yiPdSZDQHJFKGJcmn26PZVN",
-        "redis_port": 6379,
-        "session_prefix": "auth:session:"
+      "jwt-auth": {
+        "header": "authorization"
       },
-      "response-rewrite": {
-        "_meta": {
-          "disable": false
-        },
-        "headers": {
-          "X-RateLimit-Hint": "Auth Rate-Limited"
-        }
-      }
+      "jwt-header-injector": {}
     }
   }
 }
