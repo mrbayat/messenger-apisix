@@ -48,6 +48,12 @@ local function extract_token(ctx, cookie_name)
 end
 
 function _M.access(conf, ctx)
+    -- IP واقعی کاربر (بعد از اعمال real_ip_from / real_ip_header در config.yaml)
+    local client_ip = core.request.get_remote_client_ip(ctx)
+    if client_ip then
+        core.request.set_header(ctx, "X-Client-IP", client_ip)
+    end
+
     local token = extract_token(ctx, conf.cookie_name)
     if not token then
         core.log.warn("jwt-header-injector: no token found in Authorization or cookie")
