@@ -1,9 +1,0 @@
-*.log
-apisix_log/
-.env
-*.pem
-*.key
-*.crt
-.DS_Store
-etcd_data
-etcd-backup

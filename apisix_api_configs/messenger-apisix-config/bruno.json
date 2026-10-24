@@ -1,9 +1,0 @@
-{
-  "version": "1",
-  "name": "messenger-apisix-config",
-  "type": "collection",
-  "ignore": [
-    "node_modules",
-    ".git"
-  ]
-}
