@@ -1,0 +1,229 @@
+#
+# Apache APISIX gateway configuration (Messenger)
+# Docs: https://apisix.apache.org/docs/apisix/admin-api/
+#
+
+apisix:
+  node_listen:
+    - port: 9080
+  enable_ipv6: false
+  enable_http2: true
+  extra_lua_path: "/usr/local/apisix/custom-plugins/?.lua"
+  enable_control: true
+  control:
+    ip: "0.0.0.0"
+    port: 9092
+
+deployment:
+  role: traditional
+  role_traditional:
+    config_provider: etcd
+
+  admin:
+    admin_listen:
+      ip: "0.0.0.0"
+      port: 9180
+    # Restrict this in production (e.g. private CIDRs only)
+    allow_admin:
+      - 0.0.0.0/0
+    admin_key:
+      - name: admin
+        key: ${{APISIX_ADMIN_KEY}}
+        role: admin
+      - name: viewer
+        key: ${{APISIX_VIEWER_KEY}}
+        role: viewer
+
+  etcd:
+    host:
+      - "http://etcd:2379"
+    prefix: "/apisix"
+    timeout: 30
+
+# Enable every HTTP plugin shipped in apache/apisix:3.19.0-debian (priority order)
+# plus Messenger custom plugins
+plugins:
+  - real-ip
+  - exit-transformer
+  - ai
+  - client-control
+  - proxy-buffering
+  - proxy-control
+  - request-id
+  - body-contact-extractor
+  - zipkin
+  - skywalking
+  - opentelemetry
+  - ext-plugin-pre-req
+  - fault-injection
+  - mocking
+  - serverless-pre-function
+  - batch-requests
+  - cors
+  - ip-restriction
+  - ua-restriction
+  - referer-restriction
+  - csrf
+  - uri-blocker
+  - request-validation
+  - chaitin-waf
+  - multi-auth
+  - openid-connect
+  - saml-auth
+  - cas-auth
+  - authz-casbin
+  - authz-casdoor
+  - wolf-rbac
+  - ldap-auth-advanced
+  - ldap-auth
+  - hmac-auth
+  - basic-auth
+  - jwt-auth
+  - jwt-header-injector
+  - jwe-decrypt
+  - key-auth
+  - dingtalk-auth
+  - feishu-auth
+  - acl
+  - consumer-restriction
+  - attach-consumer-label
+  - forward-auth
+  - opa
+  - authz-keycloak
+  - data-mask
+  # error-log-logger needs plugin_metadata; enable after configuring it
+  - body-transformer
+  - ai-request-rewrite
+  - ai-prompt-guard
+  - ai-prompt-template
+  - ai-prompt-decorator
+  - ai-rag
+  - ai-proxy-multi
+  - ai-proxy
+  - ai-cache
+  - ai-aws-content-moderation
+  - ai-rate-limiting
+  - ai-aliyun-content-moderation
+  - ai-lakera-guard
+  - proxy-mirror
+  - graphql-proxy-cache
+  - proxy-rewrite
+  - workflow
+  - api-breaker
+  - graphql-limit-count
+  - limit-conn
+  - limit-count
+  - limit-req
+  - node-status
+  - brotli
+  - gzip
+  - server-info
+  - traffic-label
+  - traffic-split
+  - redirect
+  - response-rewrite
+  - openapi-to-mcp
+  - oas-validator
+  - websocket-proxy
+  - mcp-bridge
+  - degraphql
+  - kafka-proxy
+  - dubbo-proxy
+  - grpc-transcode
+  - grpc-web
+  - http-dubbo
+  - public-api
+  - prometheus
+  - datadog
+  - error-page
+  - lago
+  - loki-logger
+  - elasticsearch-logger
+  - echo
+  - loggly
+  - http-logger
+  - splunk-hec-logging
+  - skywalking-logger
+  - google-cloud-logging
+  - sls-logger
+  - tcp-logger
+  - kafka-logger
+  - rocketmq-logger
+  - syslog
+  - udp-logger
+  - file-logger
+  - clickhouse-logger
+  - tencent-cloud-cls
+  - inspect
+  - log-rotate
+  - example-plugin
+  # gm requires Tongsuo-built APISIX runtime; enabling it breaks all plugin init
+  - ocsp-stapling
+  - aws-lambda
+  - azure-functions
+  - openwhisk
+  - openfunction
+  - serverless-post-function
+  - ext-plugin-post-req
+  - ext-plugin-post-resp
+
+# Enable every stream plugin shipped in this image
+stream_plugins:
+  - ip-restriction
+  - limit-conn
+  - mqtt-proxy
+  - prometheus
+  - syslog
+  - traffic-split
+
+nginx_config:
+  error_log_level: debug
+  envs:
+    - REDIS_HOST
+    - REDIS_PASSWORD
+  http:
+    real_ip_header: "ar-real-ip"
+    real_ip_recursive: "on"
+    real_ip_from:
+      # Required by batch-requests plugin
+      - 127.0.0.1
+      - "unix:"
+      - 172.18.0.0/16
+      - 172.19.0.0/16
+      # ArvanCloud edge ranges: https://www.arvancloud.ir/en/ips.txt
+      - 185.143.232.0/22
+      - 188.229.116.16/30
+      - 94.101.182.0/27
+      - 2.144.3.128/28
+      - 37.32.16.0/27
+      - 37.32.17.0/27
+      - 37.32.18.0/27
+      - 37.32.19.0/27
+      - 185.215.232.0/22
+      - 178.131.120.48/28
+      - 94.101.183.0/28
+      - 78.157.36.112/28
+      - 95.38.61.80/28
+      - 193.24.119.0/29
+
+plugin_attr:
+  prometheus:
+    export_addr:
+      ip: "0.0.0.0"
+      port: 9099
+
+  opentelemetry:
+    trace_id_source: random
+    resource:
+      service.name: messenger-apisix-gateway
+      service.namespace: messaging
+      deployment.environment: dev
+    collector:
+      address: otel-agent:4318
+      request_timeout: 3
+    batch_span_processor:
+      drop_on_queue_full: false
+      max_queue_size: 2048
+      batch_timeout: 2
+      inactive_timeout: 1
+      max_export_batch_size: 256

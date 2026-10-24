@@ -1,0 +1,8 @@
+# Develop overrides — merge with base:
+#   docker compose -f docker-compose.yml -f docker-compose-develop.yml up -d
+name: messenger-apisix-gateway-develop
+
+services:
+  migrate:
+    environment:
+      APISIX_ENV: develop

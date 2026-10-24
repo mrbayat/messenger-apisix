@@ -1,0 +1,12 @@
+# Local overrides — merge with base:
+#   docker compose -f docker-compose.yml -f docker-compose-local.yml up -d
+name: messenger-apisix-gateway-local
+
+services:
+  apisix:
+    environment:
+      REDIS_HOST: ${REDIS_HOST:-host.docker.internal}
+
+  migrate:
+    environment:
+      APISIX_ENV: local

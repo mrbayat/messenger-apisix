@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""Apply APISIX declarative config (upstreams, services, routes + bootstrap deps)."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+RATE_LIMIT_PLUGINS = frozenset({"limit-conn", "limit-count", "limit-req"})
+
+
+def env(name: str, default: str | None = None) -> str:
+    value = os.environ.get(name, default)
+    if value is None or value == "":
+        raise SystemExit(f"{name} is required")
+    return value
+
+
+def admin_request(method: str, path: str, payload: dict[str, Any] | None = None) -> tuple[int, Any]:
+    base = env("APISIX_ADMIN_URL", "http://127.0.0.1:9180").rstrip("/")
+    key = env("APISIX_ADMIN_KEY")
+    data = None if payload is None else json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        f"{base}{path}",
+        data=data,
+        method=method,
+        headers={
+            "X-API-KEY": key,
+            "Content-Type": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            body = resp.read().decode("utf-8")
+            return resp.status, json.loads(body) if body else None
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8")
+        try:
+            parsed = json.loads(body) if body else None
+        except json.JSONDecodeError:
+            parsed = body
+        return exc.code, parsed
+
+
+def wait_for_admin(retries: int = 60, sleep_s: float = 2.0) -> None:
+    print("Waiting for APISIX Admin API...")
+    for _ in range(retries):
+        try:
+            code, _ = admin_request("GET", "/apisix/admin/routes")
+            if code == 200:
+                print("APISIX Admin API is ready")
+                return
+        except Exception:
+            pass
+        time.sleep(sleep_s)
+    raise SystemExit("APISIX Admin API did not become ready in time")
+
+
+def ensure_global_rule() -> None:
+    code, _ = admin_request("GET", "/apisix/admin/global_rules/1")
+    if code == 200:
+        print("global_rules/1 already exists")
+        return
+    code, body = admin_request("PUT", "/apisix/admin/global_rules/1", {"plugins": {}})
+    if code not in (200, 201):
+        raise SystemExit(f"failed to create global_rules/1: HTTP {code} {body}")
+    print("Created global_rules/1")
+
+
+def merge_upstream(base_file: Path, nodes_file: Path) -> dict[str, Any]:
+    base = json.loads(base_file.read_text(encoding="utf-8"))
+    overlay = json.loads(nodes_file.read_text(encoding="utf-8"))
+    nodes = overlay.get("nodes")
+    if not isinstance(nodes, list) or not nodes:
+        raise SystemExit(f"overlay must contain a non-empty nodes array: {nodes_file}")
+    merged = dict(base)
+    merged["nodes"] = nodes
+    return merged
+
+
+def apply_upstream(upstream_id: str, root: Path, apisix_env: str) -> None:
+    base_file = root / "apisix-config" / "upstreams" / f"{upstream_id}.json"
+    nodes_file = (
+        root / "apisix-config" / "overlays" / apisix_env / "upstreams" / f"{upstream_id}.nodes.json"
+    )
+    if not base_file.is_file():
+        raise SystemExit(f"base upstream not found: {base_file}")
+    if not nodes_file.is_file():
+        raise SystemExit(f"nodes overlay not found for env={apisix_env}: {nodes_file}")
+
+    payload = merge_upstream(base_file, nodes_file)
+    print(f"PUT upstream/{upstream_id} (env={apisix_env})")
+    code, body = admin_request("PUT", f"/apisix/admin/upstreams/{upstream_id}", payload)
+    if code not in (200, 201):
+        raise SystemExit(f"failed upstream/{upstream_id}: HTTP {code} {body}")
+    print(f"OK: upstream/{upstream_id}")
+
+
+def apply_all_upstreams(root: Path, apisix_env: str) -> None:
+    upstream_dir = root / "apisix-config" / "upstreams"
+    files = sorted(upstream_dir.glob("*.json"))
+    if not files:
+        print("No upstream files found")
+        return
+    for base_file in files:
+        apply_upstream(base_file.stem, root, apisix_env)
+
+
+def apply_service(service_id: str, root: Path) -> None:
+    service_file = root / "apisix-config" / "services" / f"{service_id}.json"
+    if not service_file.is_file():
+        raise SystemExit(f"service not found: {service_file}")
+    payload = json.loads(service_file.read_text(encoding="utf-8"))
+    print(f"PUT service/{service_id}")
+    code, body = admin_request("PUT", f"/apisix/admin/services/{service_id}", payload)
+    if code not in (200, 201):
+        raise SystemExit(f"failed service/{service_id}: HTTP {code} {body}")
+    print(f"OK: service/{service_id}")
+
+
+def apply_all_services(root: Path) -> None:
+    service_dir = root / "apisix-config" / "services"
+    if not service_dir.is_dir():
+        print("No services directory found")
+        return
+    files = sorted(service_dir.glob("*.json"))
+    if not files:
+        print("No service files found")
+        return
+    for service_file in files:
+        apply_service(service_file.stem, root)
+
+
+def find_route_file(root: Path, route_id: str) -> Path:
+    route_dir = root / "apisix-config" / "routes"
+    direct = route_dir / f"{route_id}.json"
+    if direct.is_file():
+        return direct
+    matches = sorted(route_dir.glob(f"**/{route_id}.json"))
+    if not matches:
+        raise SystemExit(f"route not found: {route_id}")
+    if len(matches) > 1:
+        raise SystemExit(f"ambiguous route id {route_id}: {', '.join(str(m) for m in matches)}")
+    return matches[0]
+
+
+def load_service_flags(root: Path, service_id: str) -> dict[str, Any]:
+    """Load per-service flags from apisix-config/flags/<service-id>.json."""
+    flags_file = root / "apisix-config" / "flags" / f"{service_id}.json"
+    if not flags_file.is_file():
+        return {"rate_limit_enabled": True}
+    flags = json.loads(flags_file.read_text(encoding="utf-8"))
+    if not isinstance(flags, dict):
+        raise SystemExit(f"invalid flags file (expected object): {flags_file}")
+    return flags
+
+
+def rate_limit_enabled_for_service(root: Path, service_id: str) -> bool:
+    flags = load_service_flags(root, service_id)
+    enabled = flags.get("rate_limit_enabled", True)
+    if not isinstance(enabled, bool):
+        raise SystemExit(
+            f"flags/{service_id}.json: rate_limit_enabled must be boolean, got {enabled!r}"
+        )
+    return enabled
+
+
+def apply_route_plugins_flags(payload: dict[str, Any], root: Path, route_id: str) -> dict[str, Any]:
+    """Drop rate-limit plugins when the owning service has rate_limit_enabled=false."""
+    service_id = payload.get("service_id")
+    if not service_id or not isinstance(service_id, str):
+        return payload
+
+    enabled = rate_limit_enabled_for_service(root, service_id)
+    plugins = payload.get("plugins")
+    if not isinstance(plugins, dict):
+        return payload
+
+    if enabled:
+        print(f"  rate_limit_enabled=true (service={service_id})")
+        return payload
+
+    stripped = {name: conf for name, conf in plugins.items() if name not in RATE_LIMIT_PLUGINS}
+    removed = sorted(RATE_LIMIT_PLUGINS.intersection(plugins))
+    if removed:
+        print(
+            f"  rate_limit_enabled=false (service={service_id}); "
+            f"stripping {', '.join(removed)} from route/{route_id}"
+        )
+    payload = dict(payload)
+    if stripped:
+        payload["plugins"] = stripped
+    else:
+        payload.pop("plugins", None)
+    return payload
+
+
+def apply_route(route_id: str, root: Path, route_file: Path | None = None) -> None:
+    path = route_file if route_file is not None else find_route_file(root, route_id)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload = apply_route_plugins_flags(payload, root, route_id)
+    print(f"PUT route/{route_id}")
+    code, body = admin_request("PUT", f"/apisix/admin/routes/{route_id}", payload)
+    if code not in (200, 201):
+        raise SystemExit(f"failed route/{route_id}: HTTP {code} {body}")
+    print(f"OK: route/{route_id}")
+
+
+def apply_all_routes(root: Path) -> None:
+    route_dir = root / "apisix-config" / "routes"
+    if not route_dir.is_dir():
+        print("No routes directory found")
+        return
+    files = sorted(route_dir.glob("**/*.json"))
+    if not files:
+        print("No route files found")
+        return
+    for route_file in files:
+        apply_route(route_file.stem, root, route_file=route_file)
+
+
+def migrate(root: Path) -> None:
+    apisix_env = env("APISIX_ENV", "local")
+    print(f"Starting migrations (APISIX_ENV={apisix_env})")
+    wait_for_admin()
+    ensure_global_rule()
+    apply_all_upstreams(root, apisix_env)
+    apply_all_services(root)
+    apply_all_routes(root)
+    print("Migrations finished")
+
+
+def main(argv: list[str]) -> None:
+    root = Path(__file__).resolve().parents[2]
+    if len(argv) == 1 or argv[1] == "migrate":
+        migrate(root)
+        return
+    if argv[1] == "apply-upstream":
+        if len(argv) < 3:
+            raise SystemExit("usage: apisix_config.py apply-upstream <id>")
+        wait_for_admin(retries=5, sleep_s=1)
+        apply_upstream(argv[2], root, env("APISIX_ENV", "local"))
+        return
+    if argv[1] == "apply-service":
+        if len(argv) < 3:
+            raise SystemExit("usage: apisix_config.py apply-service <id>")
+        wait_for_admin(retries=5, sleep_s=1)
+        apply_service(argv[2], root)
+        return
+    if argv[1] == "apply-route":
+        if len(argv) < 3:
+            raise SystemExit("usage: apisix_config.py apply-route <id>")
+        wait_for_admin(retries=5, sleep_s=1)
+        apply_route(argv[2], root)
+        return
+    raise SystemExit(f"unknown command: {argv[1]}")
+
+
+if __name__ == "__main__":
+    main(sys.argv)

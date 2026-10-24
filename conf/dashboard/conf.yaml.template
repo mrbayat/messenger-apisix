@@ -1,0 +1,105 @@
+#
+# Apache APISIX Dashboard configuration (templated from .env)
+# UI: http://localhost:${DASHBOARD_PORT}
+#
+
+conf:
+  listen:
+    host: 0.0.0.0
+    port: 9000
+  etcd:
+    endpoints:
+      - etcd:2379
+  log:
+    error_log:
+      level: warn
+      file_path: /dev/stderr
+
+authentication:
+  secret: __DASHBOARD_JWT_SECRET__
+  expire_time: 3600
+  users:
+    - username: __DASHBOARD_ADMIN_USERNAME__
+      password: __DASHBOARD_ADMIN_PASSWORD__
+    - username: __DASHBOARD_USER_USERNAME__
+      password: __DASHBOARD_USER_PASSWORD__
+
+# Required by Dashboard Plugin UI (without this, /plugins?all=true returns null)
+plugins:
+  - api-breaker
+  - authz-casbin
+  - authz-casdoor
+  - authz-keycloak
+  - aws-lambda
+  - azure-functions
+  - basic-auth
+  - body-contact-extractor
+  - clickhouse-logger
+  - client-control
+  - consumer-restriction
+  - cors
+  - csrf
+  - datadog
+  - echo
+  - error-log-logger
+  - ext-plugin-post-req
+  - ext-plugin-post-resp
+  - ext-plugin-pre-req
+  - fault-injection
+  - file-logger
+  - forward-auth
+  - google-cloud-logging
+  - grpc-transcode
+  - grpc-web
+  - gzip
+  - hmac-auth
+  - http-logger
+  - ip-restriction
+  - jwt-auth
+  - jwt-header-injector
+  - kafka-logger
+  - kafka-proxy
+  - key-auth
+  - ldap-auth
+  - limit-conn
+  - limit-count
+  - limit-req
+  - loggly
+  - mocking
+  - opa
+  - openid-connect
+  - opentelemetry
+  - openwhisk
+  - prometheus
+  - proxy-cache
+  - proxy-control
+  - proxy-mirror
+  - proxy-rewrite
+  - public-api
+  - real-ip
+  - redirect
+  - referer-restriction
+  - request-id
+  - request-validation
+  - response-rewrite
+  - rocketmq-logger
+  - server-info
+  - serverless-post-function
+  - serverless-pre-function
+  - skywalking
+  - skywalking-logger
+  - sls-logger
+  - splunk-hec-logging
+  - syslog
+  - tcp-logger
+  - traffic-split
+  - ua-restriction
+  - udp-logger
+  - uri-blocker
+  - wolf-rbac
+  - zipkin
+  - elasticsearch-logger
+  - openfunction
+  - tencent-cloud-cls
+  - ai
+  - cas-auth
