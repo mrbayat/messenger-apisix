@@ -1,0 +1,9 @@
+{
+  "nodes": [
+    {
+      "host": "user-blocked-service",
+      "port": 80,
+      "weight": 1
+    }
+  ]
+}

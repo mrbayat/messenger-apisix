@@ -1,0 +1,9 @@
+{
+  "nodes": [
+    {
+      "host": "group-service",
+      "port": 50051,
+      "weight": 1
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "group-service-upstream",
+  "desc": "Upstream for group microservice (gRPC)",
+  "type": "roundrobin",
+  "scheme": "grpc",
+  "pass_host": "pass",
+  "retries": 2,
+  "timeout": {
+    "connect": 5,
+    "send": 60,
+    "read": 60
+  }
+}

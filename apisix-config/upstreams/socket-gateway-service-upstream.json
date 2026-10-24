@@ -1,0 +1,17 @@
+{
+  "name": "socket-gateway-service-upstream",
+  "desc": "Upstream for socket-gateway microservice",
+  "type": "roundrobin",
+  "scheme": "http",
+  "pass_host": "pass",
+  "timeout": {
+    "connect": 6,
+    "send": 3600,
+    "read": 3600
+  },
+  "keepalive_pool": {
+    "idle_timeout": 60,
+    "requests": 1000,
+    "size": 320
+  }
+}

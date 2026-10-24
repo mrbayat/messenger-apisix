@@ -1,0 +1,18 @@
+{
+  "name": "notification-service-upstream",
+  "desc": "Upstream for notification microservice",
+  "type": "roundrobin",
+  "scheme": "http",
+  "pass_host": "pass",
+  "retries": 2,
+  "timeout": {
+    "connect": 5,
+    "send": 10,
+    "read": 10
+  },
+  "keepalive_pool": {
+    "idle_timeout": 60,
+    "requests": 1000,
+    "size": 320
+  }
+}

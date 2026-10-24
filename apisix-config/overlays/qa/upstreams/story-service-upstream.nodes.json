@@ -1,0 +1,9 @@
+{
+  "nodes": [
+    {
+      "host": "story-service",
+      "port": 80,
+      "weight": 1
+    }
+  ]
+}
