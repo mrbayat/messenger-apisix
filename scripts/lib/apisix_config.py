@@ -166,9 +166,9 @@ def find_route_file(root: Path, route_id: str) -> Path:
     return matches[0]
 
 
-def load_service_flags(root: Path, service_id: str) -> dict[str, Any]:
-    """Load per-service flags from apisix-config/flags/<service-id>.json."""
-    flags_file = root / "apisix-config" / "flags" / f"{service_id}.json"
+def load_service_flags(root: Path, service_id: str, apisix_env: str) -> dict[str, Any]:
+    """Load per-service flags from apisix-config/flags/<env>/<service-id>.json."""
+    flags_file = root / "apisix-config" / "flags" / apisix_env / f"{service_id}.json"
     if not flags_file.is_file():
         return {"rate_limit_enabled": True}
     flags = json.loads(flags_file.read_text(encoding="utf-8"))
@@ -177,36 +177,42 @@ def load_service_flags(root: Path, service_id: str) -> dict[str, Any]:
     return flags
 
 
-def rate_limit_enabled_for_service(root: Path, service_id: str) -> bool:
-    flags = load_service_flags(root, service_id)
+def rate_limit_enabled_for_service(root: Path, service_id: str, apisix_env: str) -> bool:
+    flags = load_service_flags(root, service_id, apisix_env)
     enabled = flags.get("rate_limit_enabled", True)
     if not isinstance(enabled, bool):
         raise SystemExit(
-            f"flags/{service_id}.json: rate_limit_enabled must be boolean, got {enabled!r}"
+            f"flags/{apisix_env}/{service_id}.json: "
+            f"rate_limit_enabled must be boolean, got {enabled!r}"
         )
     return enabled
 
 
-def apply_route_plugins_flags(payload: dict[str, Any], root: Path, route_id: str) -> dict[str, Any]:
+def apply_route_plugins_flags(
+    payload: dict[str, Any],
+    root: Path,
+    route_id: str,
+    apisix_env: str,
+) -> dict[str, Any]:
     """Drop rate-limit plugins when the owning service has rate_limit_enabled=false."""
     service_id = payload.get("service_id")
     if not service_id or not isinstance(service_id, str):
         return payload
 
-    enabled = rate_limit_enabled_for_service(root, service_id)
+    enabled = rate_limit_enabled_for_service(root, service_id, apisix_env)
     plugins = payload.get("plugins")
     if not isinstance(plugins, dict):
         return payload
 
     if enabled:
-        print(f"  rate_limit_enabled=true (service={service_id})")
+        print(f"  rate_limit_enabled=true (env={apisix_env}, service={service_id})")
         return payload
 
     stripped = {name: conf for name, conf in plugins.items() if name not in RATE_LIMIT_PLUGINS}
     removed = sorted(RATE_LIMIT_PLUGINS.intersection(plugins))
     if removed:
         print(
-            f"  rate_limit_enabled=false (service={service_id}); "
+            f"  rate_limit_enabled=false (env={apisix_env}, service={service_id}); "
             f"stripping {', '.join(removed)} from route/{route_id}"
         )
     payload = dict(payload)
@@ -217,10 +223,15 @@ def apply_route_plugins_flags(payload: dict[str, Any], root: Path, route_id: str
     return payload
 
 
-def apply_route(route_id: str, root: Path, route_file: Path | None = None) -> None:
+def apply_route(
+    route_id: str,
+    root: Path,
+    apisix_env: str,
+    route_file: Path | None = None,
+) -> None:
     path = route_file if route_file is not None else find_route_file(root, route_id)
     payload = json.loads(path.read_text(encoding="utf-8"))
-    payload = apply_route_plugins_flags(payload, root, route_id)
+    payload = apply_route_plugins_flags(payload, root, route_id, apisix_env)
     print(f"PUT route/{route_id}")
     code, body = admin_request("PUT", f"/apisix/admin/routes/{route_id}", payload)
     if code not in (200, 201):
@@ -228,7 +239,7 @@ def apply_route(route_id: str, root: Path, route_file: Path | None = None) -> No
     print(f"OK: route/{route_id}")
 
 
-def apply_all_routes(root: Path) -> None:
+def apply_all_routes(root: Path, apisix_env: str) -> None:
     route_dir = root / "apisix-config" / "routes"
     if not route_dir.is_dir():
         print("No routes directory found")
@@ -238,7 +249,7 @@ def apply_all_routes(root: Path) -> None:
         print("No route files found")
         return
     for route_file in files:
-        apply_route(route_file.stem, root, route_file=route_file)
+        apply_route(route_file.stem, root, apisix_env, route_file=route_file)
 
 
 def apply_consumer(consumer_file: Path) -> None:
@@ -274,7 +285,7 @@ def migrate(root: Path) -> None:
     apply_all_upstreams(root, apisix_env)
     apply_all_consumers(root)
     apply_all_services(root)
-    apply_all_routes(root)
+    apply_all_routes(root, apisix_env)
     print("Migrations finished")
 
 
@@ -299,7 +310,7 @@ def main(argv: list[str]) -> None:
         if len(argv) < 3:
             raise SystemExit("usage: apisix_config.py apply-route <id>")
         wait_for_admin(retries=5, sleep_s=1)
-        apply_route(argv[2], root)
+        apply_route(argv[2], root, env("APISIX_ENV", "local"))
         return
     if argv[1] == "apply-consumer":
         if len(argv) < 3:
