@@ -1,0 +1,13 @@
+{
+  "name": "geo-location-private-service",
+  "desc": "Private API service for geo-location",
+  "upstream_id": "geo-location-service-upstream",
+  "plugins": {
+    "jwt-auth": {
+      "cookie": "accessToken",
+      "header": "authorization",
+      "hide_credentials": true
+    },
+    "jwt-header-injector": {}
+  }
+}

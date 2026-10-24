@@ -1,0 +1,5 @@
+{
+  "name": "auth-public-web-service",
+  "desc": "Public web API service for login and authentication",
+  "upstream_id": "user-auth-service-upstream"
+}

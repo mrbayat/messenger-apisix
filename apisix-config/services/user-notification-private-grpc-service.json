@@ -1,0 +1,12 @@
+{
+  "name": "user-notification-private-grpc-service",
+  "desc": "Private gRPC API service for notification",
+  "upstream_id": "notification-service-grpc-upstream",
+  "plugins": {
+    "jwt-auth": {
+      "cookie": "accessToken",
+      "header": "authorization"
+    },
+    "jwt-header-injector": {}
+  }
+}

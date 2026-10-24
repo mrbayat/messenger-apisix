@@ -1,0 +1,5 @@
+{
+  "name": "auth-public-mobile-service",
+  "desc": "Public mobile API service for login and authentication",
+  "upstream_id": "user-auth-service-upstream"
+}

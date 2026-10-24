@@ -1,0 +1,12 @@
+{
+  "name": "auth-private-mobile-service",
+  "desc": "Private mobile API service for authenticated mobile users",
+  "upstream_id": "user-auth-service-upstream",
+  "plugins": {
+    "jwt-auth": {
+      "cookie": "accessToken",
+      "header": "authorization"
+    },
+    "jwt-header-injector": {}
+  }
+}

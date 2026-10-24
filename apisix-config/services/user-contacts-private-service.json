@@ -1,0 +1,12 @@
+{
+  "name": "user-contacts-private-service",
+  "desc": "Private API service for user-contacts",
+  "upstream_id": "user-contacts-service-upstream",
+  "plugins": {
+    "jwt-auth": {
+      "cookie": "accessToken",
+      "header": "authorization"
+    },
+    "jwt-header-injector": {}
+  }
+}

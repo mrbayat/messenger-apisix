@@ -1,0 +1,11 @@
+{
+  "name": "group-private-service",
+  "desc": "Private gRPC service for group management",
+  "upstream_id": "group-service-upstream",
+  "plugins": {
+    "jwt-auth": {
+      "header": "authorization"
+    },
+    "jwt-header-injector": {}
+  }
+}

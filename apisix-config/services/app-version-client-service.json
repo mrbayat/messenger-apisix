@@ -1,0 +1,12 @@
+{
+  "name": "app-version-client-service",
+  "desc": "Client API service for app-version",
+  "upstream_id": "app-version-service-upstream",
+  "plugins": {
+    "jwt-auth": {
+      "cookie": "accessToken",
+      "header": "authorization"
+    },
+    "jwt-header-injector": {}
+  }
+}

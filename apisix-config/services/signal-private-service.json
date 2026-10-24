@@ -1,0 +1,12 @@
+{
+  "name": "signal-private-service",
+  "desc": "Private API service for signal-keys",
+  "upstream_id": "signal-keys-service-upstream",
+  "plugins": {
+    "jwt-auth": {
+      "cookie": "accessToken",
+      "header": "authorization"
+    },
+    "jwt-header-injector": {}
+  }
+}

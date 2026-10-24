@@ -1,0 +1,12 @@
+{
+  "name": "story-private-service",
+  "desc": "Private API service for story",
+  "upstream_id": "story-service-upstream",
+  "plugins": {
+    "jwt-auth": {
+      "cookie": "accessToken",
+      "header": "authorization"
+    },
+    "jwt-header-injector": {}
+  }
+}

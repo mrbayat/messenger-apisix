@@ -1,0 +1,12 @@
+{
+  "name": "auth-private-web-service",
+  "desc": "Private web API service for authenticated web users",
+  "upstream_id": "user-auth-service-upstream",
+  "plugins": {
+    "jwt-auth": {
+      "cookie": "accessToken",
+      "header": "authorization"
+    },
+    "jwt-header-injector": {}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "app-version-admin-service",
+  "desc": "Admin API service for app-version",
+  "upstream_id": "app-version-service-upstream",
+  "plugins": {
+    "response-rewrite": {
+      "_meta": {
+        "disable": false
+      },
+      "headers": {
+        "X-RateLimit-Hint": "Active"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "file-manager-private-service",
+  "desc": "Private API service for file-manager",
+  "upstream_id": "file-manager-service-upstream",
+  "plugins": {
+    "jwt-auth": {
+      "cookie": "accessToken",
+      "header": "authorization"
+    },
+    "jwt-header-injector": {}
+  }
+}

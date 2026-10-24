@@ -1,0 +1,12 @@
+{
+  "name": "user-blocked-private-grpc-service",
+  "desc": "Private gRPC API service for user-blocked",
+  "upstream_id": "user-blocked-service-grpc-upstream",
+  "plugins": {
+    "jwt-auth": {
+      "cookie": "accessToken",
+      "header": "authorization"
+    },
+    "jwt-header-injector": {}
+  }
+}
