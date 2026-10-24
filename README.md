@@ -22,8 +22,9 @@ Apache APISIX API Gateway برای messenger — شامل **APISIX**، **Dashboa
 ├── docker-compose-develop.yml
 ├── docker-compose-qa.yml
 ├── .env.example
-├── apisix-config/                         # business config (فعلاً خالی)
+├── apisix-config/                         # business config
 │   ├── upstreams/
+│   ├── consumers/
 │   ├── services/
 │   ├── routes/
 │   ├── flags/
@@ -74,8 +75,9 @@ docker compose -f docker-compose.yml -f docker-compose-qa.yml up -d
 
 1. ساخت `global_rules/1` (برای Dashboard)
 2. اعمال همه upstreamهای `apisix-config/upstreams/` با overlay محیط
-3. اعمال همه serviceهای `apisix-config/services/`
-4. اعمال همه routeهای `apisix-config/routes/` (با توجه به فلگ‌های `flags/`)
+3. اعمال همه consumerهای `apisix-config/consumers/` (secret از `$ENV://VAR` در `.env`)
+4. اعمال همه serviceهای `apisix-config/services/`
+5. اعمال همه routeهای `apisix-config/routes/` (با توجه به فلگ‌های `flags/`)
 
 با فولدرهای خالی، migrate فقط bootstrap می‌کند و با پیام `No … found` موفق تمام می‌شود.
 
@@ -96,6 +98,7 @@ APISIX_ENV=local MIGRATE_ONCE=1 ./scripts/migrate.sh
 |------|--------|
 | `apisix-config/upstreams/*.json` | تعریف مشترک upstream **بدون** `nodes` |
 | `apisix-config/overlays/<env>/upstreams/*.nodes.json` | فقط `nodes` برای همان محیط |
+| `apisix-config/consumers/*.json` | consumerهای JWT (`secret` از `$ENV://…`) |
 | `apisix-config/services/*.json` | service + `upstream_id` + پلاگین‌های مشترک |
 | `apisix-config/routes/**/*.json` | routeها |
 | `apisix-config/flags/<service-id>.json` | مثلاً `{ "rate_limit_enabled": true }` |
@@ -146,6 +149,7 @@ curl -s http://localhost:9180/apisix/admin/routes \
 | Variable | مصرف |
 |----------|------|
 | `APISIX_ADMIN_KEY` / `APISIX_VIEWER_KEY` | Admin API |
+| `JWT_ACCESS_WEB_SECRET` / `JWT_ACCESS_MOBILE_SECRET` / `JWT_ANON_SECRET` | secretهای consumer JWT |
 | `DASHBOARD_*` | لاگین Dashboard |
 | `REDIS_HOST` / `REDIS_PASSWORD` | rate-limit plugins |
 

@@ -1,0 +1,11 @@
+{
+  "username": "jwtAnon",
+  "desc": "JWT consumer for anonymous tokens",
+  "plugins": {
+    "jwt-auth": {
+      "exp": 86400,
+      "key": "anon",
+      "secret": "$ENV://JWT_ANON_SECRET"
+    }
+  }
+}

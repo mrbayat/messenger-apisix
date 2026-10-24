@@ -2,7 +2,7 @@
   "nodes": [
     {
       "host": "host.docker.internal",
-      "port": 80,
+      "port": 8080,
       "weight": 1
     }
   ]

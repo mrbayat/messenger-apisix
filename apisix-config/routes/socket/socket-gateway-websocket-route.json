@@ -1,0 +1,19 @@
+{
+  "uri": "/socket.io/*",
+  "name": "socket-gateway-websocket-route",
+  "desc": "WebSocket route for socket-gateway service",
+  "methods": [
+    "GET",
+    "POST"
+  ],
+  "plugins": {
+    "jwt-auth": {
+      "cookie": "accessToken",
+      "store_in_ctx": true
+    },
+    "jwt-header-injector": {}
+  },
+  "upstream_id": "socket-gateway-service-upstream",
+  "enable_websocket": true,
+  "status": 1
+}

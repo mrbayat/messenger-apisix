@@ -1,0 +1,11 @@
+{
+  "username": "jwtAccessMobile",
+  "desc": "JWT consumer for mobile access tokens",
+  "plugins": {
+    "jwt-auth": {
+      "exp": 86400,
+      "key": "access-mobile",
+      "secret": "$ENV://JWT_ACCESS_MOBILE_SECRET"
+    }
+  }
+}

@@ -67,6 +67,9 @@ services:
       APISIX_ADMIN_URL: http://apisix:9180
       APISIX_ADMIN_KEY: ${APISIX_ADMIN_KEY}
       APISIX_ENV: ${APISIX_ENV:-local}
+      JWT_ACCESS_WEB_SECRET: ${JWT_ACCESS_WEB_SECRET}
+      JWT_ACCESS_MOBILE_SECRET: ${JWT_ACCESS_MOBILE_SECRET}
+      JWT_ANON_SECRET: ${JWT_ANON_SECRET}
     volumes:
       - ./scripts:/scripts:ro
       - ./apisix-config:/apisix-config:ro

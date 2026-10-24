@@ -1,0 +1,11 @@
+{
+  "username": "jwtAccessWeb",
+  "desc": "JWT consumer for web access tokens",
+  "plugins": {
+    "jwt-auth": {
+      "exp": 86400,
+      "key": "access-web",
+      "secret": "$ENV://JWT_ACCESS_WEB_SECRET"
+    }
+  }
+}

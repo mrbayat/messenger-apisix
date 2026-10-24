@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Apply APISIX declarative config (upstreams, services, routes + bootstrap deps)."""
+"""Apply APISIX declarative config (upstreams, services, routes, consumers + bootstrap deps)."""
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -13,12 +14,27 @@ from pathlib import Path
 from typing import Any
 
 RATE_LIMIT_PLUGINS = frozenset({"limit-conn", "limit-count", "limit-req"})
+ENV_REF_RE = re.compile(r"^\$ENV://([A-Za-z_][A-Za-z0-9_]*)$")
 
 
 def env(name: str, default: str | None = None) -> str:
     value = os.environ.get(name, default)
     if value is None or value == "":
         raise SystemExit(f"{name} is required")
+    return value
+
+
+def resolve_env_refs(value: Any) -> Any:
+    """Replace \"$ENV://VAR\" strings with environment values (recursively)."""
+    if isinstance(value, str):
+        match = ENV_REF_RE.fullmatch(value)
+        if match:
+            return env(match.group(1))
+        return value
+    if isinstance(value, list):
+        return [resolve_env_refs(item) for item in value]
+    if isinstance(value, dict):
+        return {key: resolve_env_refs(item) for key, item in value.items()}
     return value
 
 
@@ -225,12 +241,38 @@ def apply_all_routes(root: Path) -> None:
         apply_route(route_file.stem, root, route_file=route_file)
 
 
+def apply_consumer(consumer_file: Path) -> None:
+    payload = resolve_env_refs(json.loads(consumer_file.read_text(encoding="utf-8")))
+    username = payload.get("username")
+    if not username or not isinstance(username, str):
+        raise SystemExit(f"consumer file must include username string: {consumer_file}")
+    print(f"PUT consumer/{username}")
+    code, body = admin_request("PUT", f"/apisix/admin/consumers/{username}", payload)
+    if code not in (200, 201):
+        raise SystemExit(f"failed consumer/{username}: HTTP {code} {body}")
+    print(f"OK: consumer/{username}")
+
+
+def apply_all_consumers(root: Path) -> None:
+    consumer_dir = root / "apisix-config" / "consumers"
+    if not consumer_dir.is_dir():
+        print("No consumers directory found")
+        return
+    files = sorted(consumer_dir.glob("*.json"))
+    if not files:
+        print("No consumer files found")
+        return
+    for consumer_file in files:
+        apply_consumer(consumer_file)
+
+
 def migrate(root: Path) -> None:
     apisix_env = env("APISIX_ENV", "local")
     print(f"Starting migrations (APISIX_ENV={apisix_env})")
     wait_for_admin()
     ensure_global_rule()
     apply_all_upstreams(root, apisix_env)
+    apply_all_consumers(root)
     apply_all_services(root)
     apply_all_routes(root)
     print("Migrations finished")
@@ -258,6 +300,15 @@ def main(argv: list[str]) -> None:
             raise SystemExit("usage: apisix_config.py apply-route <id>")
         wait_for_admin(retries=5, sleep_s=1)
         apply_route(argv[2], root)
+        return
+    if argv[1] == "apply-consumer":
+        if len(argv) < 3:
+            raise SystemExit("usage: apisix_config.py apply-consumer <file-stem>")
+        wait_for_admin(retries=5, sleep_s=1)
+        consumer_file = root / "apisix-config" / "consumers" / f"{argv[2]}.json"
+        if not consumer_file.is_file():
+            raise SystemExit(f"consumer not found: {consumer_file}")
+        apply_consumer(consumer_file)
         return
     raise SystemExit(f"unknown command: {argv[1]}")
 
