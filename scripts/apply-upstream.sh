@@ -11,7 +11,7 @@ export APISIX_ENV
 export APISIX_ADMIN_URL="${APISIX_ADMIN_URL:-http://127.0.0.1:9180}"
 export APISIX_ADMIN_KEY="${APISIX_ADMIN_KEY:?APISIX_ADMIN_KEY is required}"
 
-INPUT="${1:?usage: APISIX_ENV=local|develop $0 <upstream-id>}"
+INPUT="${1:?usage: APISIX_ENV=local|develop|qa $0 <upstream-id>}"
 ID="$(basename "$INPUT" .json)"
 
 exec python3 "${ROOT_DIR}/scripts/lib/apisix_config.py" apply-upstream "$ID"

@@ -1,0 +1,8 @@
+# QA overrides — merge with base:
+#   docker compose -f docker-compose.yml -f docker-compose-qa.yml up -d
+name: messenger-apisix-gateway-qa
+
+services:
+  migrate:
+    environment:
+      APISIX_ENV: qa

@@ -20,6 +20,7 @@ Apache APISIX API Gateway برای messenger — شامل **APISIX**، **Dashboa
 ├── docker-compose.yml
 ├── docker-compose-local.yml
 ├── docker-compose-develop.yml
+├── docker-compose-qa.yml
 ├── .env.example
 ├── apisix-config/                         # business config (فعلاً خالی)
 │   ├── upstreams/
@@ -28,7 +29,8 @@ Apache APISIX API Gateway برای messenger — شامل **APISIX**، **Dashboa
 │   ├── flags/
 │   └── overlays/
 │       ├── local/upstreams/
-│       └── develop/upstreams/
+│       ├── develop/upstreams/
+│       └── qa/upstreams/
 ├── conf/
 │   ├── apisix/config.yaml
 │   └── dashboard/conf.yaml.template
@@ -61,6 +63,9 @@ docker compose -f docker-compose.yml -f docker-compose-local.yml up -d
 
 # develop
 docker compose -f docker-compose.yml -f docker-compose-develop.yml up -d
+
+# qa
+docker compose -f docker-compose.yml -f docker-compose-qa.yml up -d
 ```
 
 ### Migration خودکار
@@ -108,6 +113,7 @@ export APISIX_ADMIN_KEY=...
 
 APISIX_ENV=local   ./scripts/apply-upstream.sh <upstream-id>
 APISIX_ENV=develop ./scripts/apply-upstream.sh <upstream-id>
+APISIX_ENV=qa      ./scripts/apply-upstream.sh <upstream-id>
 ```
 
 ## دسترسی‌ها

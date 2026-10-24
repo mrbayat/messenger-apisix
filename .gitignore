@@ -5,3 +5,6 @@
 data/
 logs/
 *.log
+
+# Runtime etcd volume bind (if used locally)
+etcd_data/
