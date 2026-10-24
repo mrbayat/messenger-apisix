@@ -1,0 +1,10 @@
+{
+  "uri": "/api/stories/v1/new",
+  "name": "story-new-route",
+  "desc": "story new route",
+  "methods": [
+    "POST"
+  ],
+  "service_id": "story-private-service",
+  "status": 1
+}

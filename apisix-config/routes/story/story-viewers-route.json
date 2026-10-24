@@ -1,0 +1,10 @@
+{
+  "uri": "/api/stories/v1/*/viewers",
+  "name": "story-viewers-route",
+  "desc": "story viewers route",
+  "methods": [
+    "GET"
+  ],
+  "service_id": "story-private-service",
+  "status": 1
+}

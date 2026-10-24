@@ -1,0 +1,10 @@
+{
+  "uri": "/api/stories/v1/*",
+  "name": "story-delete-route",
+  "desc": "story delete route",
+  "methods": [
+    "DELETE"
+  ],
+  "service_id": "story-private-service",
+  "status": 1
+}

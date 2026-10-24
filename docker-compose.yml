@@ -34,7 +34,7 @@ services:
     environment:
       APISIX_ADMIN_KEY: ${APISIX_ADMIN_KEY}
       APISIX_VIEWER_KEY: ${APISIX_VIEWER_KEY}
-      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_HOST: ${REDIS_HOST:-messenger-redis}
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
     volumes:
       - ./conf/apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro

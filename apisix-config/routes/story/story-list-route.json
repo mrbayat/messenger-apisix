@@ -1,0 +1,10 @@
+{
+  "uri": "/api/stories/v1/list",
+  "name": "story-list-route",
+  "desc": "story list route",
+  "methods": [
+    "GET"
+  ],
+  "service_id": "story-private-service",
+  "status": 1
+}

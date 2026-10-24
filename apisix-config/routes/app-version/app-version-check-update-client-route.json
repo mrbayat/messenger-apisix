@@ -1,0 +1,44 @@
+{
+  "uri": "/api/app-version/v1/client/check-update",
+  "name": "app-version-check-update-client-route",
+  "desc": "App Version check update client route",
+  "methods": [
+    "GET"
+  ],
+  "plugins": {
+    "limit-count": {
+      "allow_degradation": false,
+      "count": 10,
+      "key": "http_x_device_id",
+      "key_type": "var",
+      "policy": "redis",
+      "redis_database": 1,
+      "redis_host": "$ENV://REDIS_HOST",
+      "redis_password": "$ENV://REDIS_PASSWORD",
+      "redis_port": 6379,
+      "redis_timeout": 2000,
+      "rejected_code": 429,
+      "rejected_msg": "{\"code\":429,\"message\":\"Too many requests. Please try again later.\"}",
+      "show_limit_quota_header": true,
+      "time_window": 60
+    },
+    "limit-req": {
+      "allow_degradation": false,
+      "burst": 3,
+      "key": "http_x_device_id",
+      "key_type": "var",
+      "nodelay": false,
+      "policy": "redis",
+      "rate": 1,
+      "redis_database": 1,
+      "redis_host": "$ENV://REDIS_HOST",
+      "redis_password": "$ENV://REDIS_PASSWORD",
+      "redis_port": 6379,
+      "redis_timeout": 2000,
+      "rejected_code": 429,
+      "rejected_msg": "{\"code\":429,\"message\":\"Request rate too high.\"}"
+    }
+  },
+  "service_id": "app-version-client-service",
+  "status": 1
+}

@@ -1,0 +1,49 @@
+{
+  "uri": "/api/auth/v1/qr/request",
+  "name": "auth-public-web-qrcode-request-route",
+  "desc": "Web QRCode Request",
+  "methods": [
+    "POST"
+  ],
+  "plugins": {
+    "consumer-restriction": {
+      "whitelist": [
+        "jwtAnon"
+      ]
+    },
+    "limit-count": {
+      "allow_degradation": false,
+      "count": 30,
+      "key": "remote_addr",
+      "key_type": "var",
+      "policy": "redis",
+      "redis_database": 1,
+      "redis_host": "$ENV://REDIS_HOST",
+      "redis_password": "$ENV://REDIS_PASSWORD",
+      "redis_port": 6379,
+      "redis_timeout": 2000,
+      "rejected_code": 429,
+      "rejected_msg": "{\"code\":429,\"message\":\"Too many requests.\"}",
+      "show_limit_quota_header": true,
+      "time_window": 60
+    },
+    "limit-req": {
+      "allow_degradation": false,
+      "burst": 3,
+      "key": "remote_addr",
+      "key_type": "var",
+      "nodelay": false,
+      "policy": "redis",
+      "rate": 2,
+      "redis_database": 1,
+      "redis_host": "$ENV://REDIS_HOST",
+      "redis_password": "$ENV://REDIS_PASSWORD",
+      "redis_port": 6379,
+      "redis_timeout": 2000,
+      "rejected_code": 429
+    },
+    "jwt-auth": {}
+  },
+  "service_id": "auth-public-web-service",
+  "status": 1
+}

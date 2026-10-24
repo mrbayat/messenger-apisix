@@ -1,0 +1,44 @@
+{
+  "uri": "/api/file-manager/v1/profile-picture/*",
+  "name": "file-manager-profile-picture-download-route",
+  "desc": "profile picture download",
+  "methods": [
+    "GET"
+  ],
+  "plugins": {
+    "limit-count": {
+      "allow_degradation": false,
+      "count": 120,
+      "key": "http_x_user_id",
+      "key_type": "var",
+      "policy": "redis",
+      "redis_database": 1,
+      "redis_host": "$ENV://REDIS_HOST",
+      "redis_password": "$ENV://REDIS_PASSWORD",
+      "redis_port": 6379,
+      "redis_timeout": 2000,
+      "rejected_code": 429,
+      "rejected_msg": "{\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"Too many requests.\"}}",
+      "show_limit_quota_header": true,
+      "time_window": 60
+    },
+    "limit-req": {
+      "allow_degradation": false,
+      "burst": 20,
+      "key": "http_x_user_id",
+      "key_type": "var",
+      "nodelay": true,
+      "policy": "redis",
+      "rate": 10,
+      "redis_database": 1,
+      "redis_host": "$ENV://REDIS_HOST",
+      "redis_password": "$ENV://REDIS_PASSWORD",
+      "redis_port": 6379,
+      "redis_timeout": 2000,
+      "rejected_code": 429,
+      "rejected_msg": "{\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"Request rate too high.\"}}"
+    }
+  },
+  "service_id": "file-manager-private-service",
+  "status": 1
+}

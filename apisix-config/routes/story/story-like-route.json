@@ -1,0 +1,10 @@
+{
+  "uri": "/api/stories/v1/*/like",
+  "name": "story-like-route",
+  "desc": "story like route",
+  "methods": [
+    "POST"
+  ],
+  "service_id": "story-private-service",
+  "status": 1
+}

@@ -8,3 +8,7 @@ logs/
 
 # Runtime etcd volume bind (if used locally)
 etcd_data/
+
+# Large OpenAPI dumps used only by import script
+apisix-config/_import/
+
