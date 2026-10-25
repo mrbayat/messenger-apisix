@@ -1,0 +1,20 @@
+{
+  "trace_id_source": "x-request-id",
+  "resource": {
+    "service.name": "messenger-apisix-gateway",
+    "service.namespace": "messaging",
+    "deployment.environment": "dev"
+  },
+  "collector": {
+    "address": "otel-agent:4318",
+    "request_timeout": 3
+  },
+  "batch_span_processor": {
+    "drop_on_queue_full": false,
+    "max_queue_size": 2048,
+    "batch_timeout": 2,
+    "inactive_timeout": 1,
+    "max_export_batch_size": 256
+  },
+  "set_ngx_var": true
+}

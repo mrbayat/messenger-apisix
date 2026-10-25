@@ -78,15 +78,59 @@ def wait_for_admin(retries: int = 60, sleep_s: float = 2.0) -> None:
     raise SystemExit("APISIX Admin API did not become ready in time")
 
 
-def ensure_global_rule() -> None:
-    code, _ = admin_request("GET", "/apisix/admin/global_rules/1")
-    if code == 200:
-        print("global_rules/1 already exists")
-        return
-    code, body = admin_request("PUT", "/apisix/admin/global_rules/1", {"plugins": {}})
+def apply_global_rule(rule_file: Path) -> None:
+    payload = json.loads(rule_file.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise SystemExit(f"invalid global rule file (expected object): {rule_file}")
+    rule_id = payload.get("id") or rule_file.stem
+    if not isinstance(rule_id, str) or not rule_id:
+        raise SystemExit(f"global rule must include id string: {rule_file}")
+    payload = dict(payload)
+    payload["id"] = rule_id
+    print(f"PUT global_rules/{rule_id}")
+    code, body = admin_request("PUT", f"/apisix/admin/global_rules/{rule_id}", payload)
     if code not in (200, 201):
-        raise SystemExit(f"failed to create global_rules/1: HTTP {code} {body}")
-    print("Created global_rules/1")
+        raise SystemExit(f"failed global_rules/{rule_id}: HTTP {code} {body}")
+    print(f"OK: global_rules/{rule_id}")
+
+
+def apply_all_global_rules(root: Path) -> None:
+    rules_dir = root / "apisix-config" / "global-rules"
+    if not rules_dir.is_dir():
+        print("No global-rules directory found")
+        return
+    files = sorted(rules_dir.glob("*.json"))
+    if not files:
+        print("No global rule files found")
+        return
+    for rule_file in files:
+        apply_global_rule(rule_file)
+
+
+def apply_plugin_metadata(metadata_file: Path) -> None:
+    """PUT /apisix/admin/plugin_metadata/<plugin-name> (filename stem = plugin name)."""
+    payload = json.loads(metadata_file.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise SystemExit(f"invalid plugin metadata file (expected object): {metadata_file}")
+    plugin_name = metadata_file.stem
+    print(f"PUT plugin_metadata/{plugin_name}")
+    code, body = admin_request("PUT", f"/apisix/admin/plugin_metadata/{plugin_name}", payload)
+    if code not in (200, 201):
+        raise SystemExit(f"failed plugin_metadata/{plugin_name}: HTTP {code} {body}")
+    print(f"OK: plugin_metadata/{plugin_name}")
+
+
+def apply_all_plugin_metadata(root: Path) -> None:
+    meta_dir = root / "apisix-config" / "plugin-metadata"
+    if not meta_dir.is_dir():
+        print("No plugin-metadata directory found")
+        return
+    files = sorted(meta_dir.glob("*.json"))
+    if not files:
+        print("No plugin metadata files found")
+        return
+    for metadata_file in files:
+        apply_plugin_metadata(metadata_file)
 
 
 def merge_upstream(base_file: Path, nodes_file: Path) -> dict[str, Any]:
@@ -281,7 +325,8 @@ def migrate(root: Path) -> None:
     apisix_env = env("APISIX_ENV", "local")
     print(f"Starting migrations (APISIX_ENV={apisix_env})")
     wait_for_admin()
-    ensure_global_rule()
+    apply_all_plugin_metadata(root)
+    apply_all_global_rules(root)
     apply_all_upstreams(root, apisix_env)
     apply_all_consumers(root)
     apply_all_services(root)
@@ -320,6 +365,15 @@ def main(argv: list[str]) -> None:
         if not consumer_file.is_file():
             raise SystemExit(f"consumer not found: {consumer_file}")
         apply_consumer(consumer_file)
+        return
+    if argv[1] == "apply-global-rule":
+        if len(argv) < 3:
+            raise SystemExit("usage: apisix_config.py apply-global-rule <file-stem>")
+        wait_for_admin(retries=5, sleep_s=1)
+        rule_file = root / "apisix-config" / "global-rules" / f"{argv[2]}.json"
+        if not rule_file.is_file():
+            raise SystemExit(f"global rule not found: {rule_file}")
+        apply_global_rule(rule_file)
         return
     raise SystemExit(f"unknown command: {argv[1]}")
 

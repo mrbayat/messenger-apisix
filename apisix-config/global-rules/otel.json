@@ -1,0 +1,10 @@
+{
+  "id": "otel",
+  "plugins": {
+    "opentelemetry": {
+      "sampler": {
+        "name": "always_on"
+      }
+    }
+  }
+}

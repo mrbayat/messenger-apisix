@@ -27,6 +27,8 @@ Apache APISIX API Gateway برای messenger — شامل **APISIX**، **Dashboa
 │   ├── consumers/
 │   ├── services/
 │   ├── routes/
+│   ├── global-rules/                      # e.g. OpenTelemetry on all traffic
+│   ├── plugin-metadata/                   # e.g. opentelemetry collector config
 │   ├── flags/
 │   │   ├── local/                         # per-service flags for local
 │   │   ├── develop/
@@ -76,11 +78,12 @@ docker compose -f docker-compose.yml -f docker-compose-qa.yml up -d
 
 سرویس `migrate` بعد از healthy شدن APISIX اجرا می‌شود:
 
-1. ساخت `global_rules/1` (برای Dashboard)
-2. اعمال همه upstreamهای `apisix-config/upstreams/` با overlay محیط
-3. اعمال همه consumerهای `apisix-config/consumers/` (secret از `$ENV://VAR` در `.env`)
-4. اعمال همه serviceهای `apisix-config/services/`
-5. اعمال همه routeهای `apisix-config/routes/` (با توجه به فلگ‌های `flags/<APISIX_ENV>/`)
+1. اعمال `apisix-config/plugin-metadata/` (مثلاً collector مربوط به OpenTelemetry)
+2. اعمال همه global ruleهای `apisix-config/global-rules/` (مثلاً OpenTelemetry)
+3. اعمال همه upstreamهای `apisix-config/upstreams/` با overlay محیط
+4. اعمال همه consumerهای `apisix-config/consumers/` (secret از `$ENV://VAR` در `.env`)
+5. اعمال همه serviceهای `apisix-config/services/`
+6. اعمال همه routeهای `apisix-config/routes/` (با توجه به فلگ‌های `flags/<APISIX_ENV>/`)
 
 با فولدرهای خالی، migrate فقط bootstrap می‌کند و با پیام `No … found` موفق تمام می‌شود.
 
@@ -104,6 +107,8 @@ APISIX_ENV=local MIGRATE_ONCE=1 ./scripts/migrate.sh
 | `apisix-config/consumers/*.json` | consumerهای JWT (`secret` از `$ENV://…`) |
 | `apisix-config/services/*.json` | service + `upstream_id` + پلاگین‌های مشترک |
 | `apisix-config/routes/**/*.json` | routeها |
+| `apisix-config/plugin-metadata/<plugin>.json` | metadata پلاگین‌ها (برای OTel الزامی است) |
+| `apisix-config/global-rules/*.json` | قانون سراسری (مثلاً `opentelemetry` با `always_on`) |
 | `apisix-config/flags/<env>/<service-id>.json` | مثلاً `{ "rate_limit_enabled": true }` — جدا برای `local` / `develop` / `qa` |
 
 بعد از اضافه کردن فایل‌ها، `migrate` را ری‌استارت کن:
