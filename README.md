@@ -105,7 +105,7 @@ APISIX_ENV=local MIGRATE_ONCE=1 ./scripts/migrate.sh
 | `apisix-config/upstreams/*.json` | تعریف مشترک upstream **بدون** `nodes` |
 | `apisix-config/overlays/<env>/upstreams/*.nodes.json` | فقط `nodes` برای همان محیط |
 | `apisix-config/consumers/*.json` | consumerهای JWT (`secret` از `$ENV://…`) |
-| `apisix-config/services/*.json` | service + `upstream_id` + پلاگین‌های مشترک (مثلاً `cors` روی `auth-public-*`) |
+| `apisix-config/services/*.json` | service + `upstream_id` + پلاگین‌های مشترک (`cors` روی `auth-public-*`, `api-breaker` روی auth/group/signal/file-manager) |
 | `apisix-config/routes/**/*.json` | routeها |
 | `apisix-config/plugin-metadata/<plugin>.json` | metadata پلاگین‌ها (برای OTel الزامی است) |
 | `apisix-config/global-rules/*.json` | قانون سراسری (`request-id`, `opentelemetry`, `prometheus`, `elasticsearch-logger`, …) |

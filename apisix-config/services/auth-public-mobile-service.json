@@ -10,6 +10,41 @@
       "expose_headers": "X-Request-Id",
       "max_age": 3600,
       "allow_credential": false
+    },
+    "api-breaker": {
+      "break_response_code": 503,
+      "break_response_body": "{\"code\":503,\"message\":\"Service temporarily unavailable.\"}",
+      "break_response_headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "max_breaker_sec": 30,
+      "unhealthy": {
+        "http_statuses": [
+          500,
+          502,
+          503,
+          504
+        ],
+        "failures": 3
+      },
+      "healthy": {
+        "http_statuses": [
+          200,
+          201,
+          204,
+          400,
+          401,
+          403,
+          404,
+          409,
+          422,
+          429
+        ],
+        "successes": 1
+      }
     }
   }
 }
