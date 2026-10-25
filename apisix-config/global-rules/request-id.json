@@ -1,0 +1,14 @@
+{
+  "id": "request-id",
+  "plugins": {
+    "request-id": {
+      "header_name": "X-Request-Id",
+      "include_in_response": true,
+      "algorithm": "range_id",
+      "range_id": {
+        "length": 32,
+        "char_set": "0123456789abcdef"
+      }
+    }
+  }
+}
