@@ -3,7 +3,8 @@
   "name": "auth-public-web-qrcode-status-route",
   "desc": "Web QRCode Status",
   "methods": [
-    "GET"
+    "GET",
+    "OPTIONS"
   ],
   "plugins": {
     "consumer-restriction": {

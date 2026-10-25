@@ -1,5 +1,15 @@
 {
   "name": "auth-public-web-service",
   "desc": "Public web API service for login and authentication",
-  "upstream_id": "user-auth-service-upstream"
+  "upstream_id": "user-auth-service-upstream",
+  "plugins": {
+    "cors": {
+      "allow_origins": "$ENV://CORS_ALLOW_ORIGINS",
+      "allow_methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS,HEAD",
+      "allow_headers": "Authorization,Content-Type,Accept,X-Request-Id,traceparent,tracestate",
+      "expose_headers": "X-Request-Id",
+      "max_age": 3600,
+      "allow_credential": false
+    }
+  }
 }

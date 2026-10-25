@@ -3,7 +3,8 @@
   "name": "auth-public-web-create-anon-token-route",
   "desc": "Web Anon Token for web login",
   "methods": [
-    "POST"
+    "POST",
+    "OPTIONS"
   ],
   "plugins": {
     "limit-count": {

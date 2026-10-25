@@ -3,7 +3,8 @@
   "name": "auth-public-mobile-send-otp-route",
   "desc": "Send OTP for mobile login",
   "methods": [
-    "POST"
+    "POST",
+    "OPTIONS"
   ],
   "plugins": {
     "body-contact-extractor": {},

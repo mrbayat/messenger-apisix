@@ -3,7 +3,8 @@
   "name": "auth-public-web-qrcode-request-route",
   "desc": "Web QRCode Request",
   "methods": [
-    "POST"
+    "POST",
+    "OPTIONS"
   ],
   "plugins": {
     "consumer-restriction": {

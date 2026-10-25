@@ -3,7 +3,8 @@
   "name": "auth-public-refresh-token-route",
   "desc": "refresh token",
   "methods": [
-    "POST"
+    "POST",
+    "OPTIONS"
   ],
   "plugins": {
     "limit-count": {

@@ -3,7 +3,8 @@
   "name": "auth-public-web-qrcode-complete-route",
   "desc": "Web QRCode Complete",
   "methods": [
-    "POST"
+    "POST",
+    "OPTIONS"
   ],
   "plugins": {
     "consumer-restriction": {

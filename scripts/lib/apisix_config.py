@@ -176,7 +176,7 @@ def apply_service(service_id: str, root: Path) -> None:
     service_file = root / "apisix-config" / "services" / f"{service_id}.json"
     if not service_file.is_file():
         raise SystemExit(f"service not found: {service_file}")
-    payload = json.loads(service_file.read_text(encoding="utf-8"))
+    payload = resolve_env_refs(json.loads(service_file.read_text(encoding="utf-8")))
     print(f"PUT service/{service_id}")
     code, body = admin_request("PUT", f"/apisix/admin/services/{service_id}", payload)
     if code not in (200, 201):
