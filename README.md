@@ -108,7 +108,7 @@ APISIX_ENV=local MIGRATE_ONCE=1 ./scripts/migrate.sh
 | `apisix-config/services/*.json` | service + `upstream_id` + پلاگین‌های مشترک |
 | `apisix-config/routes/**/*.json` | routeها |
 | `apisix-config/plugin-metadata/<plugin>.json` | metadata پلاگین‌ها (برای OTel الزامی است) |
-| `apisix-config/global-rules/*.json` | قانون سراسری (`request-id`, `opentelemetry`, …) |
+| `apisix-config/global-rules/*.json` | قانون سراسری (`request-id`, `opentelemetry`, `prometheus`, …) |
 | `apisix-config/flags/<env>/<service-id>.json` | مثلاً `{ "rate_limit_enabled": true }` — جدا برای `local` / `develop` / `qa` |
 
 بعد از اضافه کردن فایل‌ها، `migrate` را ری‌استارت کن:

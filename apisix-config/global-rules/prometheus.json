@@ -1,0 +1,8 @@
+{
+  "id": "prometheus",
+  "plugins": {
+    "prometheus": {
+      "prefer_name": true
+    }
+  }
+}
