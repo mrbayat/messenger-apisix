@@ -79,7 +79,7 @@ def wait_for_admin(retries: int = 60, sleep_s: float = 2.0) -> None:
 
 
 def apply_global_rule(rule_file: Path) -> None:
-    payload = json.loads(rule_file.read_text(encoding="utf-8"))
+    payload = resolve_env_refs(json.loads(rule_file.read_text(encoding="utf-8")))
     if not isinstance(payload, dict):
         raise SystemExit(f"invalid global rule file (expected object): {rule_file}")
     rule_id = payload.get("id") or rule_file.stem

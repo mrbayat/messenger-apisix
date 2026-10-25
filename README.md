@@ -108,8 +108,10 @@ APISIX_ENV=local MIGRATE_ONCE=1 ./scripts/migrate.sh
 | `apisix-config/services/*.json` | service + `upstream_id` + پلاگین‌های مشترک |
 | `apisix-config/routes/**/*.json` | routeها |
 | `apisix-config/plugin-metadata/<plugin>.json` | metadata پلاگین‌ها (برای OTel الزامی است) |
-| `apisix-config/global-rules/*.json` | قانون سراسری (`request-id`, `opentelemetry`, `prometheus`, …) |
+| `apisix-config/global-rules/*.json` | قانون سراسری (`request-id`, `opentelemetry`, `prometheus`, `elasticsearch-logger`, …) |
 | `apisix-config/flags/<env>/<service-id>.json` | مثلاً `{ "rate_limit_enabled": true }` — جدا برای `local` / `develop` / `qa` |
+
+Access logها با `elasticsearch-logger` به ایندکس روزانهٔ `messenger-apisix-access-*` می‌روند (`ELASTICSEARCH_URL`). در Kibana یک data view روی همین الگو بسازید و با `service.name: messenger-apisix-gateway` فیلتر کنید. این جدا از data streamهای OTel (`logs-generic.otel-*`) است.
 
 بعد از اضافه کردن فایل‌ها، `migrate` را ری‌استارت کن:
 
