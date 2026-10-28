@@ -259,11 +259,10 @@ def apply_route_plugins_flags(
             f"  rate_limit_enabled=false (env={apisix_env}, service={service_id}); "
             f"stripping {', '.join(removed)} from route/{route_id}"
         )
+    # Always send plugins (even {}) so Admin PUT clears rate-limit-only routes.
+    # Omitting the key leaves previous plugins in etcd unchanged.
     payload = dict(payload)
-    if stripped:
-        payload["plugins"] = stripped
-    else:
-        payload.pop("plugins", None)
+    payload["plugins"] = stripped
     return payload
 
 
