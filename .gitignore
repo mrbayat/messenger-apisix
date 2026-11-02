@@ -1,6 +1,10 @@
 .env
 .DS_Store
 
+# Python
+__pycache__/
+*.py[cod]
+
 # Local runtime data
 data/
 logs/
