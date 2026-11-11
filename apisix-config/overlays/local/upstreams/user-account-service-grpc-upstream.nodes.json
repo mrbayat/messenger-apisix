@@ -1,0 +1,9 @@
+{
+  "nodes": [
+    {
+      "host": "host.docker.internal",
+      "port": 8094,
+      "weight": 1
+    }
+  ]
+}
