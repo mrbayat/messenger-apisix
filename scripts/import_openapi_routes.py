@@ -182,7 +182,7 @@ def resolve_service_id(name: str, uri: str, plugins: dict[str, Any], upstream_na
         "geo-location-service-upstream": "geo-location-private-service",
         "signal-service-upstream": "signal-private-service",
         "app-version-service-upstream": "app-version-admin-service",
-        "group-service-upstream": "group-private-service",
+        "group-messaging-service": "group-private-service",
     }
     return mapping.get(upstream_name)
 

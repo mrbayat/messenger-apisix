@@ -1,6 +1,6 @@
 {
-  "name": "group-service-upstream",
-  "desc": "Upstream for group microservice (gRPC)",
+  "name": "group-messaging-service",
+  "desc": "Upstream for group-messaging microservice (gRPC)",
   "type": "roundrobin",
   "scheme": "grpc",
   "pass_host": "pass",
