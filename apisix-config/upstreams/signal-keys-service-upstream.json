@@ -6,8 +6,8 @@
   "pass_host": "pass",
   "retries": 2,
   "timeout": {
-    "connect": 5,
-    "send": 10,
+    "connect": 3,
+    "send": 8,
     "read": 10
   },
   "keepalive_pool": {

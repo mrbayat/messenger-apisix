@@ -6,8 +6,8 @@
   "pass_host": "pass",
   "retries": 2,
   "timeout": {
-    "connect": 5,
-    "send": 60,
-    "read": 60
+    "connect": 3,
+    "send": 15,
+    "read": 20
   }
 }

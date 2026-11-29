@@ -5,7 +5,7 @@
   "scheme": "http",
   "pass_host": "pass",
   "timeout": {
-    "connect": 6,
+    "connect": 5,
     "send": 3600,
     "read": 3600
   },

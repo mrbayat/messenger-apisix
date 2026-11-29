@@ -7,8 +7,8 @@
   "retries": 2,
   "timeout": {
     "connect": 5,
-    "send": 10,
-    "read": 10
+    "send": 30,
+    "read": 30
   },
   "keepalive_pool": {
     "idle_timeout": 60,
