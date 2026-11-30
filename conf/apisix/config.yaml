@@ -227,3 +227,9 @@ plugin_attr:
       batch_timeout: 2
       inactive_timeout: 1
       max_export_batch_size: 256
+
+  log-rotate:
+    interval: 3600
+    max_kept: 48
+    max_size: 104857600
+    enable_compression: true

@@ -48,6 +48,11 @@ services:
       - "0.0.0.0:${APISIX_PROMETHEUS_PORT:-9099}:9099"
     networks:
       - shared_network
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "10"
     healthcheck:
       test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/9080"]
       interval: 10s
