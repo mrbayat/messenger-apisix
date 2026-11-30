@@ -1,9 +1,0 @@
-{
-  "nodes": [
-    {
-      "host": "user-account-service",
-      "port": 80,
-      "weight": 1
-    }
-  ]
-}
