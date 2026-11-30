@@ -3,6 +3,13 @@ local jwt = require("resty.jwt")
 
 local plugin_name = "jwt-header-injector"
 
+local FORWARDED_CLIENT_HEADERS = {
+    "X-Client-Platform",
+    "X-App-Version",
+    "X-App-Build",
+    "Accept-Language",
+}
+
 local schema = {
     type = "object",
     properties = {
@@ -52,6 +59,13 @@ function _M.access(conf, ctx)
     local client_ip = core.request.get_remote_client_ip(ctx)
     if client_ip then
         core.request.set_header(ctx, "X-Client-IP", client_ip)
+    end
+
+    for _, header_name in ipairs(FORWARDED_CLIENT_HEADERS) do
+        local value = core.request.header(ctx, header_name)
+        if value and value ~= "" then
+            core.request.set_header(ctx, header_name, tostring(value))
+        end
     end
 
     local token = extract_token(ctx, conf.cookie_name)
