@@ -1,0 +1,18 @@
+{
+  "name": "client-config-service-grpc-upstream",
+  "desc": "Upstream for client-config microservice (gRPC)",
+  "type": "roundrobin",
+  "scheme": "grpc",
+  "pass_host": "pass",
+  "retries": 2,
+  "timeout": {
+    "connect": 3,
+    "send": 5,
+    "read": 5
+  },
+  "keepalive_pool": {
+    "idle_timeout": 60,
+    "requests": 1000,
+    "size": 320
+  }
+}

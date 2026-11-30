@@ -1,0 +1,44 @@
+{
+  "uri": "/client_config.v1.ClientConfigService/GetActiveClientConfig",
+  "name": "client-config-get-active-grpc-route",
+  "desc": "Get active client config (gRPC)",
+  "methods": [
+    "POST"
+  ],
+  "plugins": {
+    "limit-count": {
+      "allow_degradation": false,
+      "count": 60,
+      "key": "http_x_user_id",
+      "key_type": "var",
+      "policy": "redis",
+      "redis_database": 1,
+      "redis_host": "$ENV://REDIS_HOST",
+      "redis_password": "$ENV://REDIS_PASSWORD",
+      "redis_port": 6379,
+      "redis_timeout": 2000,
+      "rejected_code": 429,
+      "rejected_msg": "{\"message\":\"Too many requests.\",\"data\":null}",
+      "show_limit_quota_header": true,
+      "time_window": 60
+    },
+    "limit-req": {
+      "allow_degradation": false,
+      "burst": 5,
+      "key": "http_x_user_id",
+      "key_type": "var",
+      "nodelay": true,
+      "policy": "redis",
+      "rate": 2,
+      "redis_database": 1,
+      "redis_host": "$ENV://REDIS_HOST",
+      "redis_password": "$ENV://REDIS_PASSWORD",
+      "redis_port": 6379,
+      "redis_timeout": 2000,
+      "rejected_code": 429,
+      "rejected_msg": "{\"message\":\"Request rate too high.\",\"data\":null}"
+    }
+  },
+  "service_id": "client-config-private-grpc-service",
+  "status": 1
+}

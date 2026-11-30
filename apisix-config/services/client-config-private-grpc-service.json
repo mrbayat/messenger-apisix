@@ -1,0 +1,12 @@
+{
+  "name": "client-config-private-grpc-service",
+  "desc": "Private gRPC API service for client-config",
+  "upstream_id": "client-config-service-grpc-upstream",
+  "plugins": {
+    "jwt-auth": {
+      "cookie": "accessToken",
+      "header": "authorization"
+    },
+    "jwt-header-injector": {}
+  }
+}
