@@ -21,6 +21,7 @@
       "max_retry_count": 3,
       "retry_delay": 1,
       "log_format_extra": {
+        "@timestamp": "$time_iso8601",
         "service.name": "messenger-apisix-gateway",
         "service.namespace": "messaging",
         "deployment.environment": "$ENV://APISIX_ENV",
