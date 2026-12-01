@@ -1,5 +1,5 @@
 {
-  "uri": "/client_config.v1.ClientConfigService/GetActiveClientConfig",
+  "uri": "/messenger.appconfig.v1.ClientConfigService/GetActiveClientConfig",
   "name": "client-config-get-active-grpc-route",
   "desc": "Get active client config (gRPC)",
   "methods": [
