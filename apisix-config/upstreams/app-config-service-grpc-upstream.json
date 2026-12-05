@@ -1,6 +1,6 @@
 {
-  "name": "client-config-service-grpc-upstream",
-  "desc": "Upstream for client-config microservice (gRPC)",
+  "name": "app-config-service-grpc-upstream",
+  "desc": "Upstream for app-config microservice (gRPC)",
   "type": "roundrobin",
   "scheme": "grpc",
   "pass_host": "pass",

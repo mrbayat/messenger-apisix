@@ -1,6 +1,6 @@
 {
   "uri": "/messenger.appconfig.v1.ClientConfigService/GetActiveClientConfig",
-  "name": "client-config-get-active-grpc-route",
+  "name": "app-config-get-active-client-config-grpc-route",
   "desc": "Get active client config (gRPC)",
   "methods": [
     "POST"
@@ -39,6 +39,6 @@
       "rejected_msg": "{\"message\":\"Request rate too high.\",\"data\":null}"
     }
   },
-  "service_id": "client-config-private-grpc-service",
+  "service_id": "app-config-private-grpc-service",
   "status": 1
 }

@@ -1,7 +1,7 @@
 {
   "nodes": [
     {
-      "host": "client-config-service",
+      "host": "app-config-service",
       "port": 50051,
       "weight": 1
     }
