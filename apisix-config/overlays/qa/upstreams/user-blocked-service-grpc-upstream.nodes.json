@@ -1,8 +1,8 @@
 {
   "nodes": [
     {
-      "host": "user-blocked-service",
-      "port": 50051,
+      "host": "192.168.1.13",
+      "port": 8096,
       "weight": 1
     }
   ]

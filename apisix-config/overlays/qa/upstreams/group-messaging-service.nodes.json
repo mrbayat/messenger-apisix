@@ -1,7 +1,7 @@
 {
   "nodes": [
     {
-      "host": "group-messaging-service",
+      "host": "192.168.1.13",
       "port": 50051,
       "weight": 1
     }

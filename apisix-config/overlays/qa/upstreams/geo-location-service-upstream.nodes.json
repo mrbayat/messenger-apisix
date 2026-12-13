@@ -1,8 +1,8 @@
 {
   "nodes": [
     {
-      "host": "geo-location-service",
-      "port": 80,
+      "host": "192.168.1.13",
+      "port": 8082,
       "weight": 1
     }
   ]

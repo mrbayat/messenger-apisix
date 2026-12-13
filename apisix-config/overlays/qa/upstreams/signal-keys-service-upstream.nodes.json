@@ -1,8 +1,8 @@
 {
   "nodes": [
     {
-      "host": "signal-keys-service",
-      "port": 80,
+      "host": "192.168.1.13",
+      "port": 8094,
       "weight": 1
     }
   ]
