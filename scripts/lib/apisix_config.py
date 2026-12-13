@@ -337,9 +337,217 @@ def apply_all_consumers(root: Path) -> None:
         apply_consumer(consumer_file)
 
 
+# --------------------------------------------------------------------------
+# Validation (offline): catch broken config before anything is sent to APISIX
+# --------------------------------------------------------------------------
+
+def load_json(path: Path, errors: list[str]) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"{path}: {exc}")
+        return None
+
+
+def enabled_plugins(root: Path) -> set[str] | None:
+    """Plugin names enabled in conf/apisix/config.yaml (None if not available).
+
+    The file is not mounted into the migrate container, so this check only
+    runs from a repository checkout (developer machine / CI).
+    """
+    config = root / "conf" / "apisix" / "config.yaml"
+    if not config.is_file():
+        return None
+    names: set[str] = set()
+    in_block = False
+    for line in config.read_text(encoding="utf-8").splitlines():
+        if re.match(r"^plugins:\s*$", line):
+            in_block = True
+            continue
+        if in_block:
+            item = re.match(r"^\s+-\s+([A-Za-z0-9_-]+)", line)
+            if item:
+                names.add(item.group(1))
+            elif line.strip() and not line.lstrip().startswith("#"):
+                break
+    return names or None
+
+
+def desired_ids(root: Path) -> dict[str, set[str]]:
+    """IDs this repository declares, per Admin API resource kind."""
+    base = root / "apisix-config"
+    consumers = set()
+    for path in sorted((base / "consumers").glob("*.json")):
+        try:
+            consumers.add(json.loads(path.read_text(encoding="utf-8")).get("username") or "")
+        except json.JSONDecodeError:
+            pass
+    rules = set()
+    for path in sorted((base / "global-rules").glob("*.json")):
+        try:
+            rules.add(json.loads(path.read_text(encoding="utf-8")).get("id") or path.stem)
+        except json.JSONDecodeError:
+            rules.add(path.stem)
+    return {
+        "routes": {p.stem for p in (base / "routes").glob("**/*.json")},
+        "services": {p.stem for p in (base / "services").glob("*.json")},
+        "upstreams": {p.stem for p in (base / "upstreams").glob("*.json")},
+        "consumers": consumers - {""},
+        "global_rules": rules,
+    }
+
+
+def validate(root: Path, apisix_env: str) -> None:
+    base = root / "apisix-config"
+    errors: list[str] = []
+    plugins_on = enabled_plugins(root)
+
+    def check_plugins(owner: str, obj: Any) -> None:
+        if plugins_on is None or not isinstance(obj, dict):
+            return
+        for name in (obj.get("plugins") or {}):
+            if name not in plugins_on:
+                errors.append(f"{owner}: plugin '{name}' is not enabled in conf/apisix/config.yaml")
+
+    upstreams = {p.stem for p in (base / "upstreams").glob("*.json")}
+    for uid in sorted(upstreams):
+        load_json(base / "upstreams" / f"{uid}.json", errors)
+        overlay = base / "overlays" / apisix_env / "upstreams" / f"{uid}.nodes.json"
+        if not overlay.is_file():
+            errors.append(f"upstream/{uid}: no nodes overlay for env={apisix_env} ({overlay})")
+            continue
+        nodes = (load_json(overlay, errors) or {}).get("nodes")
+        if not isinstance(nodes, list) or not nodes:
+            errors.append(f"{overlay}: 'nodes' must be a non-empty array")
+
+    services = {p.stem for p in (base / "services").glob("*.json")}
+    for sid in sorted(services):
+        svc = load_json(base / "services" / f"{sid}.json", errors)
+        if not isinstance(svc, dict):
+            continue
+        ref = svc.get("upstream_id")
+        if ref and ref not in upstreams:
+            errors.append(f"service/{sid}: unknown upstream_id '{ref}'")
+        check_plugins(f"service/{sid}", svc)
+
+    seen_ids: dict[str, Path] = {}
+    seen_match: dict[tuple, str] = {}
+    for path in sorted((base / "routes").glob("**/*.json")):
+        rid = path.stem
+        if rid in seen_ids:
+            errors.append(f"route/{rid}: duplicate id in {path} and {seen_ids[rid]}")
+        seen_ids[rid] = path
+        route = load_json(path, errors)
+        if not isinstance(route, dict):
+            continue
+        uris = route.get("uris") or ([route["uri"]] if route.get("uri") else [])
+        if not uris:
+            errors.append(f"route/{rid}: 'uri' or 'uris' is required")
+        sid, uid = route.get("service_id"), route.get("upstream_id")
+        if sid and sid not in services:
+            errors.append(f"route/{rid}: unknown service_id '{sid}'")
+        if uid and uid not in upstreams:
+            errors.append(f"route/{rid}: unknown upstream_id '{uid}'")
+        if not sid and not uid and "upstream" not in route:
+            errors.append(f"route/{rid}: needs service_id, upstream_id or upstream")
+        check_plugins(f"route/{rid}", route)
+        # two routes matching the same request make routing order-dependent
+        if not route.get("vars") and not route.get("priority"):
+            hosts = tuple(sorted(route.get("hosts") or ([route["host"]] if route.get("host") else [])))
+            for uri in uris:
+                for method in route.get("methods") or ["*"]:
+                    key = (uri, method, hosts)
+                    if key in seen_match:
+                        errors.append(
+                            f"route/{rid}: {method} {uri} is already matched by route/{seen_match[key]}"
+                        )
+                    seen_match[key] = rid
+
+    for path in sorted((base / "consumers").glob("*.json")):
+        consumer = load_json(path, errors)
+        if isinstance(consumer, dict) and not consumer.get("username"):
+            errors.append(f"{path}: 'username' is required")
+        check_plugins(f"consumer/{path.stem}", consumer)
+
+    for path in sorted((base / "global-rules").glob("*.json")):
+        check_plugins(f"global_rule/{path.stem}", load_json(path, errors))
+
+    flags_dir = base / "flags" / apisix_env
+    if flags_dir.is_dir():
+        for path in sorted(flags_dir.glob("*.json")):
+            load_json(path, errors)
+            if path.stem not in services:
+                errors.append(f"{path}: flags for unknown service '{path.stem}'")
+
+    if errors:
+        for item in errors:
+            print(f"INVALID: {item}", file=sys.stderr)
+        raise SystemExit(f"config validation failed ({len(errors)} problem(s)); nothing was applied")
+    print(
+        f"Config is valid (env={apisix_env}): {len(seen_ids)} routes, "
+        f"{len(services)} services, {len(upstreams)} upstreams"
+    )
+
+
+# --------------------------------------------------------------------------
+# Prune: resources that exist in APISIX but no longer in this repository
+# --------------------------------------------------------------------------
+
+# Dependents first: a service/upstream cannot be deleted while still referenced.
+PRUNE_ORDER = ("routes", "services", "upstreams", "consumers", "global_rules")
+
+
+def list_remote_ids(kind: str) -> set[str]:
+    code, body = admin_request("GET", f"/apisix/admin/{kind}")
+    if code != 200 or not isinstance(body, dict):
+        raise SystemExit(f"failed to list {kind}: HTTP {code} {body}")
+    ids = set()
+    for item in body.get("list") or []:
+        key = item.get("key") if isinstance(item, dict) else None
+        if isinstance(key, str) and key:
+            ids.add(key.rstrip("/").rsplit("/", 1)[-1])
+    return ids
+
+
+def prune(root: Path, mode: str) -> None:
+    """Handle resources left in etcd after their file was removed from git.
+
+    PUT-only migrations never remove anything, so a route deleted from the
+    repository would otherwise stay live forever.
+
+    mode: "off"    - skip
+          "report" - list orphans, change nothing (default)
+          "delete" - delete orphans
+    """
+    if mode == "off":
+        return
+    if mode not in ("report", "delete"):
+        raise SystemExit(f"MIGRATE_PRUNE must be off|report|delete, got {mode!r}")
+
+    wanted = desired_ids(root)
+    orphans = {kind: sorted(list_remote_ids(kind) - wanted[kind]) for kind in PRUNE_ORDER}
+    total = sum(len(v) for v in orphans.values())
+    if not total:
+        print("Prune: APISIX has no resources outside this repository")
+        return
+
+    for kind in PRUNE_ORDER:
+        for rid in orphans[kind]:
+            if mode == "report":
+                print(f"ORPHAN {kind}/{rid} (not in repository; MIGRATE_PRUNE=delete removes it)")
+                continue
+            print(f"DELETE {kind}/{rid}")
+            code, body = admin_request("DELETE", f"/apisix/admin/{kind}/{rid}")
+            if code not in (200, 404):
+                raise SystemExit(f"failed to delete {kind}/{rid}: HTTP {code} {body}")
+    verb = "deleted" if mode == "delete" else "found"
+    print(f"Prune: {total} orphaned resource(s) {verb}")
+
+
 def migrate(root: Path) -> None:
     apisix_env = env("APISIX_ENV", "local")
     print(f"Starting migrations (APISIX_ENV={apisix_env})")
+    validate(root, apisix_env)
     wait_for_admin()
     apply_all_plugin_metadata(root)
     apply_all_global_rules(root)
@@ -347,6 +555,7 @@ def migrate(root: Path) -> None:
     apply_all_consumers(root)
     apply_all_services(root)
     apply_all_routes(root, apisix_env)
+    prune(root, os.environ.get("MIGRATE_PRUNE") or "report")
     print("Migrations finished")
 
 
@@ -354,6 +563,13 @@ def main(argv: list[str]) -> None:
     root = Path(__file__).resolve().parents[2]
     if len(argv) == 1 or argv[1] == "migrate":
         migrate(root)
+        return
+    if argv[1] == "validate":
+        validate(root, env("APISIX_ENV", "local"))
+        return
+    if argv[1] == "prune":
+        wait_for_admin(retries=5, sleep_s=1)
+        prune(root, argv[2] if len(argv) > 2 else (os.environ.get("MIGRATE_PRUNE") or "report"))
         return
     if argv[1] == "apply-upstream":
         if len(argv) < 3:

@@ -4,7 +4,7 @@
   "type": "roundrobin",
   "scheme": "http",
   "pass_host": "pass",
-  "retries": 2,
+  "retries": 1,
   "timeout": {
     "connect": 3,
     "send": 15,
@@ -14,5 +14,50 @@
     "idle_timeout": 60,
     "requests": 1000,
     "size": 320
+  },
+  "checks": {
+    "active": {
+      "type": "tcp",
+      "timeout": 1,
+      "healthy": {
+        "interval": 2,
+        "successes": 2
+      },
+      "unhealthy": {
+        "interval": 1,
+        "tcp_failures": 2,
+        "timeouts": 3
+      }
+    },
+    "passive": {
+      "type": "http",
+      "healthy": {
+        "http_statuses": [
+          200,
+          201,
+          204,
+          301,
+          302,
+          400,
+          401,
+          403,
+          404,
+          409,
+          422,
+          429
+        ],
+        "successes": 3
+      },
+      "unhealthy": {
+        "http_statuses": [
+          502,
+          503,
+          504
+        ],
+        "http_failures": 5,
+        "tcp_failures": 2,
+        "timeouts": 5
+      }
+    }
   }
 }

@@ -95,6 +95,8 @@ services:
       APISIX_ADMIN_URL: http://apisix:9180
       APISIX_ADMIN_KEY: ${APISIX_ADMIN_KEY:?set APISIX_ADMIN_KEY in .env}
       APISIX_ENV: ${APISIX_ENV:-local}
+      # Resources in APISIX that are no longer in this repo: off | report | delete
+      MIGRATE_PRUNE: ${MIGRATE_PRUNE:-report}
       ELASTICSEARCH_URL: ${ELASTICSEARCH_URL:-http://elasticsearch:9200}
       OTEL_SAMPLING_RATIO: ${OTEL_SAMPLING_RATIO:-0.05}
       CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-*}
