@@ -3,6 +3,12 @@
   "desc": "Public web API service for login and authentication",
   "upstream_id": "user-auth-service-upstream",
   "plugins": {
+    "jwt-header-injector": {
+      "preserve_client_headers": [
+        "X-Device-ID",
+        "X-Platform-Id"
+      ]
+    },
     "cors": {
       "allow_origins": "$ENV://CORS_ALLOW_ORIGINS",
       "allow_methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS,HEAD",

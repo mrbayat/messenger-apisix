@@ -5,7 +5,17 @@
   "plugins": {
     "jwt-auth": {
       "cookie": "accessToken",
-      "header": "authorization"
+      "header": "authorization",
+      "store_in_ctx": true
+    },
+    "consumer-restriction": {
+      "type": "consumer_name",
+      "whitelist": [
+        "jwtAccessMobile",
+        "jwtAccessWeb"
+      ],
+      "rejected_code": 403,
+      "rejected_msg": "{\"code\":403,\"message\":\"Token type is not allowed for this resource.\"}"
     },
     "jwt-header-injector": {},
     "api-breaker": {

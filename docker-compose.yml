@@ -15,8 +15,10 @@ services:
       ETCD_SNAPSHOT_COUNT: "50000"
     volumes:
       - etcd_data:/bitnami/etcd
+    # etcd holds the whole gateway config (incl. JWT secrets). It lives only on
+    # a private network that business services on shared_network cannot reach.
     networks:
-      - shared_network
+      - apisix_internal
     healthcheck:
       test: ["CMD", "etcdctl", "endpoint", "health"]
       interval: 10s
@@ -32,8 +34,8 @@ services:
       etcd:
         condition: service_healthy
     environment:
-      APISIX_ADMIN_KEY: ${APISIX_ADMIN_KEY}
-      APISIX_VIEWER_KEY: ${APISIX_VIEWER_KEY}
+      APISIX_ADMIN_KEY: ${APISIX_ADMIN_KEY:?set APISIX_ADMIN_KEY in .env (openssl rand -hex 32)}
+      APISIX_VIEWER_KEY: ${APISIX_VIEWER_KEY:?set APISIX_VIEWER_KEY in .env (openssl rand -hex 32)}
       REDIS_HOST: ${REDIS_HOST:-messenger-redis}
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
     volumes:
@@ -41,13 +43,17 @@ services:
       - ./plugins:/usr/local/apisix/custom-plugins:ro
       - apisix_logs:/usr/local/apisix/logs
     ports:
+      # Data plane: public
       - "0.0.0.0:${APISIX_HTTP_PORT:-9080}:9080"
       - "0.0.0.0:${APISIX_HTTPS_PORT:-9443}:9443"
-      - "0.0.0.0:${APISIX_ADMIN_PORT:-9180}:9180"
-      - "0.0.0.0:${APISIX_CONTROL_PORT:-9092}:9092"
-      - "0.0.0.0:${APISIX_PROMETHEUS_PORT:-9099}:9099"
+      # Management plane (Admin / Control / metrics): loopback unless overridden.
+      # Prometheus on shared_network can scrape apisix:9099 without this mapping.
+      - "${APISIX_MGMT_BIND:-127.0.0.1}:${APISIX_ADMIN_PORT:-9180}:9180"
+      - "${APISIX_MGMT_BIND:-127.0.0.1}:${APISIX_CONTROL_PORT:-9092}:9092"
+      - "${APISIX_MGMT_BIND:-127.0.0.1}:${APISIX_PROMETHEUS_PORT:-9099}:9099"
     networks:
       - shared_network
+      - apisix_internal
     logging:
       driver: json-file
       options:
@@ -70,13 +76,13 @@ services:
         condition: service_healthy
     environment:
       APISIX_ADMIN_URL: http://apisix:9180
-      APISIX_ADMIN_KEY: ${APISIX_ADMIN_KEY}
+      APISIX_ADMIN_KEY: ${APISIX_ADMIN_KEY:?set APISIX_ADMIN_KEY in .env}
       APISIX_ENV: ${APISIX_ENV:-local}
       ELASTICSEARCH_URL: ${ELASTICSEARCH_URL:-http://elasticsearch:9200}
       CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-*}
-      JWT_ACCESS_WEB_SECRET: ${JWT_ACCESS_WEB_SECRET}
-      JWT_ACCESS_MOBILE_SECRET: ${JWT_ACCESS_MOBILE_SECRET}
-      JWT_ANON_SECRET: ${JWT_ANON_SECRET}
+      JWT_ACCESS_WEB_SECRET: ${JWT_ACCESS_WEB_SECRET:?set JWT_ACCESS_WEB_SECRET in .env}
+      JWT_ACCESS_MOBILE_SECRET: ${JWT_ACCESS_MOBILE_SECRET:?set JWT_ACCESS_MOBILE_SECRET in .env}
+      JWT_ANON_SECRET: ${JWT_ANON_SECRET:?set JWT_ANON_SECRET in .env}
     volumes:
       - ./scripts:/scripts:ro
       - ./apisix-config:/apisix-config:ro
@@ -92,7 +98,11 @@ services:
       retries: 30
       start_period: 5s
 
+  # Optional and OFF by default: the Dashboard writes straight to etcd, which
+  # bypasses this repository as the source of truth. Start it only for
+  # inspection:  docker compose --profile dashboard up -d dashboard
   dashboard:
+    profiles: ["dashboard"]
     image: ${APISIX_DASHBOARD_IMAGE:-apache/apisix-dashboard:3.0.1-alpine}
     container_name: messenger-apisix-dashboard
     restart: unless-stopped
@@ -104,17 +114,21 @@ services:
       migrate:
         condition: service_healthy
     environment:
-      DASHBOARD_JWT_SECRET: ${DASHBOARD_JWT_SECRET}
+      DASHBOARD_JWT_SECRET: ${DASHBOARD_JWT_SECRET:-}
       DASHBOARD_ADMIN_USERNAME: ${DASHBOARD_ADMIN_USERNAME:-admin}
-      DASHBOARD_ADMIN_PASSWORD: ${DASHBOARD_ADMIN_PASSWORD}
+      DASHBOARD_ADMIN_PASSWORD: ${DASHBOARD_ADMIN_PASSWORD:-}
       DASHBOARD_USER_USERNAME: ${DASHBOARD_USER_USERNAME:-user}
-      DASHBOARD_USER_PASSWORD: ${DASHBOARD_USER_PASSWORD}
+      DASHBOARD_USER_PASSWORD: ${DASHBOARD_USER_PASSWORD:-}
     volumes:
       - ./conf/dashboard/conf.yaml.template:/tmp/conf.yaml.template:ro
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
         set -eu
+        # No default credentials: refuse to start without explicit secrets.
+        : "$${DASHBOARD_JWT_SECRET:?DASHBOARD_JWT_SECRET must be set in .env}"
+        : "$${DASHBOARD_ADMIN_PASSWORD:?DASHBOARD_ADMIN_PASSWORD must be set in .env}"
+        : "$${DASHBOARD_USER_PASSWORD:?DASHBOARD_USER_PASSWORD must be set in .env}"
         sed \
           -e "s|__DASHBOARD_JWT_SECRET__|$${DASHBOARD_JWT_SECRET}|g" \
           -e "s|__DASHBOARD_ADMIN_USERNAME__|$${DASHBOARD_ADMIN_USERNAME}|g" \
@@ -124,13 +138,18 @@ services:
           /tmp/conf.yaml.template > /tmp/conf.yaml
         exec /usr/local/apisix-dashboard/manager-api -p /usr/local/apisix-dashboard -c /tmp/conf.yaml
     ports:
-      - "0.0.0.0:${DASHBOARD_PORT:-9000}:9000"
+      - "${APISIX_MGMT_BIND:-127.0.0.1}:${DASHBOARD_PORT:-9000}:9000"
     networks:
       - shared_network
+      - apisix_internal
 
 networks:
   shared_network:
     external: true
+  # etcd <-> APISIX (<-> Dashboard) only; no route to/from other stacks.
+  apisix_internal:
+    name: messenger-apisix-internal
+    internal: true
 
 volumes:
   etcd_data:

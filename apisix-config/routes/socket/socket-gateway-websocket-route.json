@@ -11,6 +11,14 @@
       "cookie": "accessToken",
       "store_in_ctx": true
     },
+    "consumer-restriction": {
+      "type": "consumer_name",
+      "whitelist": [
+        "jwtAccessMobile",
+        "jwtAccessWeb"
+      ],
+      "rejected_code": 403
+    },
     "jwt-header-injector": {}
   },
   "upstream_id": "socket-gateway-service-upstream",

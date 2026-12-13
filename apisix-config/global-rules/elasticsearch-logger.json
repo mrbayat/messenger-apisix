@@ -20,7 +20,7 @@
       "buffer_duration": 5,
       "max_retry_count": 3,
       "retry_delay": 1,
-      "log_format_extra": {
+      "log_format": {
         "@timestamp": "$time_iso8601",
         "service.name": "messenger-apisix-gateway",
         "service.namespace": "messaging",
@@ -28,9 +28,23 @@
         "trace.id": "$http_x_request_id",
         "span.id": "$opentelemetry_span_id",
         "http.request_id": "$http_x_request_id",
-        "url.path": "$uri",
         "http.request.method": "$request_method",
         "http.response.status_code": "$status",
+        "http.request.bytes": "$request_length",
+        "http.response.bytes": "$body_bytes_sent",
+        "url.domain": "$host",
+        "url.path": "$uri",
+        "client.ip": "$remote_addr",
+        "user_agent.original": "$http_user_agent",
+        "user.id": "$http_x_user_id",
+        "device.id": "$http_x_device_id",
+        "client.platform": "$http_x_client_platform",
+        "client.app_version": "$http_x_app_version",
+        "apisix.consumer": "$consumer_name",
+        "request_time": "$request_time",
+        "upstream_addr": "$upstream_addr",
+        "upstream_status": "$upstream_status",
+        "upstream_response_time": "$upstream_response_time",
         "message": "$request_method $uri $status"
       }
     }

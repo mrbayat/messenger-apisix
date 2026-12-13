@@ -23,9 +23,12 @@ deployment:
     admin_listen:
       ip: "0.0.0.0"
       port: 9180
-    # Restrict this in production (e.g. private CIDRs only)
+    # Admin API is reachable only from loopback and Docker bridge networks
+    # (the migrate container). The host port is bound to 127.0.0.1 by default
+    # (APISIX_MGMT_BIND in .env); use an SSH tunnel / VPN for remote access.
     allow_admin:
-      - 0.0.0.0/0
+      - 127.0.0.0/8
+      - 172.16.0.0/12
     admin_key:
       - name: admin
         key: ${{APISIX_ADMIN_KEY}}
@@ -40,141 +43,41 @@ deployment:
     prefix: "/apisix"
     timeout: 30
 
-# Enable every HTTP plugin shipped in apache/apisix:3.19.0-debian (priority order)
-# plus Messenger custom plugins
+# Only the plugins this gateway actually uses (plus a few safe, commonly
+# needed ones) are loaded. Every enabled plugin costs memory/startup time and
+# widens the attack surface (batch-requests, serverless-*, server-info, ...),
+# so add a plugin here only when a route/service needs it.
 plugins:
   - real-ip
-  - exit-transformer
-  - ai
+  - ai                       # APISIX internal fast-path optimiser (no AI calls)
   - client-control
-  - proxy-buffering
-  - proxy-control
   - request-id
-  - body-contact-extractor
-  - zipkin
-  - skywalking
+  - body-contact-extractor   # custom
   - opentelemetry
-  - ext-plugin-pre-req
-  - fault-injection
-  - mocking
-  - serverless-pre-function
-  - batch-requests
   - cors
   - ip-restriction
   - ua-restriction
-  - referer-restriction
-  - csrf
   - uri-blocker
   - request-validation
-  - chaitin-waf
-  - multi-auth
-  - openid-connect
-  - saml-auth
-  - cas-auth
-  - authz-casbin
-  - authz-casdoor
-  - wolf-rbac
-  - ldap-auth-advanced
-  - ldap-auth
-  - hmac-auth
-  - basic-auth
   - jwt-auth
-  - jwt-header-injector
-  - jwe-decrypt
-  - key-auth
-  - dingtalk-auth
-  - feishu-auth
-  - acl
+  - jwt-header-injector      # custom
   - consumer-restriction
-  - attach-consumer-label
-  - forward-auth
-  - opa
-  - authz-keycloak
-  - data-mask
-  # error-log-logger needs plugin_metadata; enable after configuring it
-  - body-transformer
-  - ai-request-rewrite
-  - ai-prompt-guard
-  - ai-prompt-template
-  - ai-prompt-decorator
-  - ai-rag
-  - ai-proxy-multi
-  - ai-proxy
-  - ai-cache
-  - ai-aws-content-moderation
-  - ai-rate-limiting
-  - ai-aliyun-content-moderation
-  - ai-lakera-guard
-  - proxy-mirror
-  - graphql-proxy-cache
   - proxy-rewrite
-  - workflow
   - api-breaker
-  - graphql-limit-count
   - limit-conn
   - limit-count
   - limit-req
-  - node-status
-  - brotli
   - gzip
-  - server-info
-  - traffic-label
   - traffic-split
   - redirect
   - response-rewrite
-  - openapi-to-mcp
-  - oas-validator
-  - websocket-proxy
-  - mcp-bridge
-  - degraphql
-  - kafka-proxy
-  - dubbo-proxy
-  - grpc-transcode
   - grpc-web
-  - http-dubbo
-  - public-api
   - prometheus
-  - datadog
-  - error-page
-  - lago
-  - loki-logger
   - elasticsearch-logger
-  - echo
-  - loggly
-  - http-logger
-  - splunk-hec-logging
-  - skywalking-logger
-  - google-cloud-logging
-  - sls-logger
-  - tcp-logger
-  - kafka-logger
-  - rocketmq-logger
-  - syslog
-  - udp-logger
-  - file-logger
-  - clickhouse-logger
-  - tencent-cloud-cls
-  - inspect
   - log-rotate
-  - example-plugin
-  # gm requires Tongsuo-built APISIX runtime; enabling it breaks all plugin init
-  - ocsp-stapling
-  - aws-lambda
-  - azure-functions
-  - openwhisk
-  - openfunction
-  - serverless-post-function
-  - ext-plugin-post-req
-  - ext-plugin-post-resp
 
-# Enable every stream plugin shipped in this image
-stream_plugins:
-  - ip-restriction
-  - limit-conn
-  - mqtt-proxy
-  - prometheus
-  - syslog
-  - traffic-split
+# The stream (L4) proxy is not enabled, so no stream plugins are loaded.
+stream_plugins: []
 
 nginx_config:
   error_log_level: debug
