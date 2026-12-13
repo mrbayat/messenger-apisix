@@ -6,5 +6,29 @@
     "GET"
   ],
   "service_id": "story-private-service",
-  "status": 1
+  "status": 1,
+  "plugins": {
+    "limit-count": {
+      "policy": "local",
+      "count": 120,
+      "time_window": 60,
+      "key_type": "var",
+      "key": "http_x_user_id",
+      "rejected_code": 429,
+      "rejected_msg": "{\"code\":429,\"message\":\"Too many requests. Please try again later.\"}",
+      "show_limit_quota_header": true,
+      "allow_degradation": true
+    },
+    "limit-req": {
+      "policy": "local",
+      "rate": 10,
+      "burst": 20,
+      "key_type": "var",
+      "key": "http_x_user_id",
+      "nodelay": true,
+      "rejected_code": 429,
+      "rejected_msg": "{\"code\":429,\"message\":\"Request rate too high. Slow down.\"}",
+      "allow_degradation": false
+    }
+  }
 }

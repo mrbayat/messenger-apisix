@@ -34,7 +34,7 @@
           503,
           504
         ],
-        "failures": 3
+        "failures": 10
       },
       "healthy": {
         "http_statuses": [
@@ -49,7 +49,7 @@
           422,
           429
         ],
-        "successes": 1
+        "successes": 2
       }
     }
   }
