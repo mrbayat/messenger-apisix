@@ -10,3 +10,5 @@ services:
   migrate:
     environment:
       APISIX_ENV: local
+      # Trace everything while developing
+      OTEL_SAMPLING_RATIO: ${OTEL_SAMPLING_RATIO:-1}

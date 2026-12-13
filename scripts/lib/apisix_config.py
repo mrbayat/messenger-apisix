@@ -15,6 +15,7 @@ from typing import Any
 
 RATE_LIMIT_PLUGINS = frozenset({"limit-conn", "limit-count", "limit-req"})
 ENV_REF_RE = re.compile(r"^\$ENV://([A-Za-z_][A-Za-z0-9_]*)$")
+ENV_NUMBER_REF_RE = re.compile(r"^\$ENV_NUMBER://([A-Za-z_][A-Za-z0-9_]*)$")
 
 
 def env(name: str, default: str | None = None) -> str:
@@ -24,12 +25,28 @@ def env(name: str, default: str | None = None) -> str:
     return value
 
 
+def env_number(name: str) -> int | float:
+    raw = env(name)
+    try:
+        number = float(raw)
+    except ValueError:
+        raise SystemExit(f"{name} must be a number, got {raw!r}") from None
+    return int(number) if number.is_integer() else number
+
+
 def resolve_env_refs(value: Any) -> Any:
-    """Replace \"$ENV://VAR\" strings with environment values (recursively)."""
+    """Resolve env references at migrate time (recursively).
+
+    "$ENV://VAR"         -> string value of VAR
+    "$ENV_NUMBER://VAR"  -> VAR parsed as a JSON number (for numeric fields)
+    """
     if isinstance(value, str):
         match = ENV_REF_RE.fullmatch(value)
         if match:
             return env(match.group(1))
+        match = ENV_NUMBER_REF_RE.fullmatch(value)
+        if match:
+            return env_number(match.group(1))
         return value
     if isinstance(value, list):
         return [resolve_env_refs(item) for item in value]
@@ -109,7 +126,7 @@ def apply_all_global_rules(root: Path) -> None:
 
 def apply_plugin_metadata(metadata_file: Path) -> None:
     """PUT /apisix/admin/plugin_metadata/<plugin-name> (filename stem = plugin name)."""
-    payload = json.loads(metadata_file.read_text(encoding="utf-8"))
+    payload = resolve_env_refs(json.loads(metadata_file.read_text(encoding="utf-8")))
     if not isinstance(payload, dict):
         raise SystemExit(f"invalid plugin metadata file (expected object): {metadata_file}")
     plugin_name = metadata_file.stem

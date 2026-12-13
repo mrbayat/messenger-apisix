@@ -80,20 +80,60 @@ plugins:
 stream_plugins: []
 
 nginx_config:
-  error_log_level: debug
+  # "debug" logs several lines per request and collapses throughput under load.
+  error_log_level: warn
+
+  # "auto" = one worker per host CPU. In a CPU-limited container set an
+  # explicit number (APISIX_WORKERS) equal to the CPU limit.
+  worker_processes: ${{APISIX_WORKERS:=auto}}
+  enable_cpu_affinity: true
+
+  # Every proxied WebSocket holds 2 fds / 2 connection slots for its lifetime
+  # (client side + upstream side), so the per-worker socket capacity is about
+  # worker_connections / 2. worker_rlimit_nofile and the container nofile
+  # ulimit come from the same APISIX_NOFILE value (docker-compose.yml) and
+  # must stay well above worker_connections.
+  worker_rlimit_nofile: ${{APISIX_NOFILE:=1048576}}
+  event:
+    worker_connections: 131072
+
+  # On reload/stop, old workers keep serving open connections (WebSockets)
+  # for this long before closing them.
+  worker_shutdown_timeout: 240s
+
   envs:
     - REDIS_HOST
     - REDIS_PASSWORD
+
   http:
+    # APISIX default is 0 (unlimited). Files go to object storage through
+    # pre-signed URLs, so API bodies are small; raise per route with the
+    # client-control plugin if one endpoint needs more.
+    client_max_body_size: 10m
+
+    upstream:
+      keepalive: 320            # idle connections kept per upstream, per worker
+      keepalive_requests: 10000 # default 1000 causes constant reconnects under load
+      keepalive_timeout: 60s
+
+    # Shared memory for rate-limit / breaker state (default 10m each).
+    lua_shared_dict:
+      plugin-limit-req: 64m
+      plugin-limit-count: 64m
+      plugin-limit-conn: 32m
+      plugin-api-breaker: 16m
+
     real_ip_header: "ar-real-ip"
-    real_ip_recursive: "on"
     real_ip_from:
-      # Required by batch-requests plugin
       - 127.0.0.1
       - "unix:"
+      # Docker bridge networks (published-port traffic, sibling containers)
       - 172.18.0.0/16
       - 172.19.0.0/16
-      # ArvanCloud edge ranges: https://www.arvancloud.ir/en/ips.txt
+      # ArvanCloud edge ranges. If this list goes stale, every user behind a
+      # new edge node shares one IP and IP-keyed rate limits misfire.
+      # Keep in sync with:  python3 scripts/update_arvan_ips.py
+      # BEGIN ARVANCLOUD IPS (managed by scripts/update_arvan_ips.py)
       - 185.143.232.0/22
       - 188.229.116.16/30
       - 94.101.182.0/27
@@ -108,6 +148,7 @@ nginx_config:
       - 78.157.36.112/28
       - 95.38.61.80/28
       - 193.24.119.0/29
+      # END ARVANCLOUD IPS
 
 plugin_attr:
   prometheus:
@@ -115,21 +156,8 @@ plugin_attr:
       ip: "0.0.0.0"
       port: 9099
 
-  opentelemetry:
-    trace_id_source: random
-    resource:
-      service.name: messenger-apisix-gateway
-      service.namespace: messaging
-      deployment.environment: dev
-    collector:
-      address: otel-agent:4318
-      request_timeout: 3
-    batch_span_processor:
-      drop_on_queue_full: false
-      max_queue_size: 2048
-      batch_timeout: 2
-      inactive_timeout: 1
-      max_export_batch_size: 256
+  # opentelemetry is configured through plugin metadata
+  # (apisix-config/plugin-metadata/opentelemetry.json), not plugin_attr.
 
   log-rotate:
     interval: 3600

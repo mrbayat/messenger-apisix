@@ -38,6 +38,23 @@ services:
       APISIX_VIEWER_KEY: ${APISIX_VIEWER_KEY:?set APISIX_VIEWER_KEY in .env (openssl rand -hex 32)}
       REDIS_HOST: ${REDIS_HOST:-messenger-redis}
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      APISIX_WORKERS: ${APISIX_WORKERS:-auto}
+      APISIX_NOFILE: ${APISIX_NOFILE:-1048576}
+    # Open-file limit of the container; the same value is rendered into
+    # nginx worker_rlimit_nofile (conf/apisix/config.yaml).
+    ulimits:
+      nofile:
+        soft: ${APISIX_NOFILE:-1048576}
+        hard: ${APISIX_NOFILE:-1048576}
+    sysctls:
+      # More source ports for gateway -> upstream connections. One upstream
+      # node can hold at most (port range) connections from this container,
+      # which is the real ceiling for proxied WebSockets: scale the socket
+      # gateway to several nodes rather than relying on a single one.
+      net.ipv4.ip_local_port_range: "1024 65535"
+      net.ipv4.tcp_tw_reuse: 1
+    # Lets workers drain in-flight requests on stop/redeploy
+    stop_grace_period: 30s
     volumes:
       - ./conf/apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
       - ./plugins:/usr/local/apisix/custom-plugins:ro
@@ -79,6 +96,7 @@ services:
       APISIX_ADMIN_KEY: ${APISIX_ADMIN_KEY:?set APISIX_ADMIN_KEY in .env}
       APISIX_ENV: ${APISIX_ENV:-local}
       ELASTICSEARCH_URL: ${ELASTICSEARCH_URL:-http://elasticsearch:9200}
+      OTEL_SAMPLING_RATIO: ${OTEL_SAMPLING_RATIO:-0.05}
       CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-*}
       JWT_ACCESS_WEB_SECRET: ${JWT_ACCESS_WEB_SECRET:?set JWT_ACCESS_WEB_SECRET in .env}
       JWT_ACCESS_MOBILE_SECRET: ${JWT_ACCESS_MOBILE_SECRET:?set JWT_ACCESS_MOBILE_SECRET in .env}

@@ -3,7 +3,15 @@
   "plugins": {
     "opentelemetry": {
       "sampler": {
-        "name": "always_on"
+        "name": "parent_base",
+        "options": {
+          "root": {
+            "name": "trace_id_ratio",
+            "options": {
+              "fraction": "$ENV_NUMBER://OTEL_SAMPLING_RATIO"
+            }
+          }
+        }
       }
     }
   }

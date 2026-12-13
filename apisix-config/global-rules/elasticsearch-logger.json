@@ -15,10 +15,10 @@
       "timeout": 10,
       "include_req_body": false,
       "include_resp_body": false,
-      "batch_max_size": 50,
+      "batch_max_size": 1000,
       "inactive_timeout": 5,
-      "buffer_duration": 5,
-      "max_retry_count": 3,
+      "buffer_duration": 60,
+      "max_retry_count": 2,
       "retry_delay": 1,
       "log_format": {
         "@timestamp": "$time_iso8601",
