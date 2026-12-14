@@ -1,0 +1,34 @@
+{
+  "uri": "/group.v1.GroupService/UpdateGroupDescription",
+  "name": "group-update-description-route",
+  "desc": "Update group description (gRPC)",
+  "methods": [
+    "POST"
+  ],
+  "plugins": {
+    "limit-count": {
+      "allow_degradation": true,
+      "count": 30,
+      "key": "http_x_user_id",
+      "key_type": "var",
+      "policy": "local",
+      "rejected_code": 429,
+      "rejected_msg": "{\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"Too many requests.\"}}",
+      "show_limit_quota_header": true,
+      "time_window": 60
+    },
+    "limit-req": {
+      "allow_degradation": false,
+      "burst": 5,
+      "key": "http_x_user_id",
+      "key_type": "var",
+      "nodelay": true,
+      "policy": "local",
+      "rate": 2,
+      "rejected_code": 429,
+      "rejected_msg": "{\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"Request rate too high.\"}}"
+    }
+  },
+  "service_id": "group-private-service",
+  "status": 1
+}
