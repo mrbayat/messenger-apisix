@@ -66,7 +66,7 @@ services:
       # Management plane (Admin / Control / metrics): loopback unless overridden.
       # Prometheus on shared_network can scrape apisix:9099 without this mapping.
       - "${APISIX_MGMT_BIND:-127.0.0.1}:${APISIX_ADMIN_PORT:-9180}:9180"
-      - "${APISIX_MGMT_BIND:-127.0.0.1}:${APISIX_CONTROL_PORT:-9092}:9092"
+     # - "${APISIX_MGMT_BIND:-127.0.0.1}:${APISIX_CONTROL_PORT:-9092}:9092"
       - "${APISIX_MGMT_BIND:-127.0.0.1}:${APISIX_PROMETHEUS_PORT:-9099}:9099"
     networks:
       - shared_network
