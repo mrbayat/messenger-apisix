@@ -8,7 +8,6 @@
   ],
   "plugins": {
     "limit-count": {
-      "allow_degradation": true,
       "count": 120,
       "key": "remote_addr",
       "key_type": "var",

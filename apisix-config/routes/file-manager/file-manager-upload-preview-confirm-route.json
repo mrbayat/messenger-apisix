@@ -7,7 +7,6 @@
   ],
   "plugins": {
     "limit-count": {
-      "allow_degradation": true,
       "count": 40,
       "key": "http_x_user_id",
       "key_type": "var",

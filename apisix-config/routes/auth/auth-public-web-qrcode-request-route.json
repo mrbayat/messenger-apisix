@@ -13,7 +13,6 @@
       ]
     },
     "limit-count": {
-      "allow_degradation": true,
       "count": 30,
       "key": "remote_addr",
       "key_type": "var",

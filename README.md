@@ -196,7 +196,7 @@ docker compose -f docker-compose.yml -f docker-compose-local.yml --profile dashb
 | لایه | Policy | رفتار هنگام خطا | کاربرد |
 |------|--------|------------------|--------|
 | `limit-req` | `local` | — | هموارسازی burst روی همهٔ routeها |
-| `limit-count` معمولی | `local` | fail-open | جلوگیری از سوءاستفادهٔ عمومی |
+| `limit-count` معمولی | `local` | — (وابستگی خارجی ندارد) | جلوگیری از سوءاستفادهٔ عمومی |
 | `limit-count` حساس | `redis` | fail-closed | OTP، two-step، refresh، QR complete، تغییر ایمیل، check-user |
 | `limit-conn` | `local` | — | اتصال هم‌زمان (OTP، آپلود، WebSocket) |
 

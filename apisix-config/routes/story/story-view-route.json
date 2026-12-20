@@ -16,8 +16,7 @@
       "key": "http_x_user_id",
       "rejected_code": 429,
       "rejected_msg": "{\"code\":429,\"message\":\"Too many requests. Please try again later.\"}",
-      "show_limit_quota_header": true,
-      "allow_degradation": true
+      "show_limit_quota_header": true
     },
     "limit-req": {
       "policy": "local",

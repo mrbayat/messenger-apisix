@@ -16,7 +16,6 @@
       "rejected_msg": "{\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"Too many concurrent requests.\"}}"
     },
     "limit-count": {
-      "allow_degradation": true,
       "count": 120,
       "key": "http_x_user_id",
       "key_type": "var",

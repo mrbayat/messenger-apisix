@@ -25,7 +25,7 @@
         "service.name": "messenger-apisix-gateway",
         "service.namespace": "messaging",
         "deployment.environment": "$ENV://APISIX_ENV",
-        "trace.id": "$http_x_request_id",
+        "trace.id": "$opentelemetry_trace_id",
         "span.id": "$opentelemetry_span_id",
         "http.request_id": "$http_x_request_id",
         "http.request.method": "$request_method",

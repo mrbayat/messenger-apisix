@@ -7,7 +7,6 @@
   ],
   "plugins": {
     "limit-count": {
-      "allow_degradation": true,
       "count": 10,
       "key": "http_x_device_id",
       "key_type": "var",

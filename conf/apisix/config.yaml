@@ -127,9 +127,15 @@ nginx_config:
     real_ip_from:
       - 127.0.0.1
       - "unix:"
-      # Docker bridge networks (published-port traffic, sibling containers)
-      - 172.18.0.0/16
-      - 172.19.0.0/16
+      # Docker bridge networks (published-port traffic, sibling containers).
+      # Docker allocates bridge subnets from its default address pools anywhere
+      # in 172.16.0.0/12, and the subnet of shared_network differs per host
+      # (`docker network inspect shared_network`); listing exact /16s silently
+      # stops matching after a network is recreated, and ar-real-ip then gets
+      # ignored. The whole /12 matches deployment.admin.allow_admin above.
+      # Do NOT add 192.168.0.0/16: develop/QA hosts and clients live there and
+      # could spoof ar-real-ip.
+      - 172.16.0.0/12
       # ArvanCloud edge ranges. If this list goes stale, every user behind a
       # new edge node shares one IP and IP-keyed rate limits misfire.
       # Keep in sync with:  python3 scripts/update_arvan_ips.py
