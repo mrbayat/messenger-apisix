@@ -1,0 +1,33 @@
+{
+  "uri": "/api/file-manager/v1/groups/*/profile-picture/download",
+  "name": "file-manager-group-profile-picture-download-route",
+  "desc": "group profile picture download",
+  "methods": [
+    "GET"
+  ],
+  "plugins": {
+    "limit-count": {
+      "count": 120,
+      "key": "http_x_user_id",
+      "key_type": "var",
+      "policy": "local",
+      "rejected_code": 429,
+      "rejected_msg": "{\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"Too many requests.\"}}",
+      "show_limit_quota_header": true,
+      "time_window": 60
+    },
+    "limit-req": {
+      "allow_degradation": false,
+      "burst": 20,
+      "key": "http_x_user_id",
+      "key_type": "var",
+      "nodelay": true,
+      "policy": "local",
+      "rate": 10,
+      "rejected_code": 429,
+      "rejected_msg": "{\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"Request rate too high.\"}}"
+    }
+  },
+  "service_id": "file-manager-private-service",
+  "status": 1
+}
